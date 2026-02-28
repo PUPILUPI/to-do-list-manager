@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: to-do-list-manager
+  profiles.active: dev
+
+server.port: 8081
+
+app:
+  name: to-do-list-manager-custom
+
+logging:
+  level:
+    root: INFO

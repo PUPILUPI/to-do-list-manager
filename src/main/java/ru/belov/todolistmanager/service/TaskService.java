@@ -1,0 +1,64 @@
+package ru.belov.todolistmanager.service;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import ru.belov.todolistmanager.model.Task;
+import ru.belov.todolistmanager.repository.TaskRepository;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.UUID;
+
+@Slf4j
+@Service
+public class TaskService {
+    private final String appName;
+    private final TaskRepository<Task> taskRepository;
+
+    @Autowired
+    public TaskService(@Value("${app.name}") String appName,TaskRepository<Task> taskRepository) {
+        this.appName = appName;
+        this.taskRepository = taskRepository;
+    }
+
+    public Task findTask(UUID id) {
+        log.info("Поиска задачи | id = {}", id);
+        return taskRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Задача не найдена | id = " + id));
+    }
+
+
+    public Task createTask(Task task) {
+        log.info("Создание задачи | task = {}", task);
+        task.setId(UUID.randomUUID());
+
+        return taskRepository.save(task);
+    }
+
+    public Task updateTask(UUID id, Task task) {
+        log.info("Обновление задачи | id = {}", id);
+
+        log.debug("Поиск задачи для обновления | id = {}", id);
+        taskRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Задача не найдена | id = " + id));
+
+        return taskRepository.update(task);
+    }
+
+    public List<Task> getTasks() {
+        log.info("Получение списка задач");
+        return taskRepository.findAll();
+    }
+
+    public Task deleteTask(UUID id) {
+        log.info("Удаление задачи | id = {}", id);
+
+        log.debug("Поиск задачи для удаления | id = {}", id);
+        Task existingTask = taskRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Задача не найдена | id = " + id));
+        taskRepository.deleteById(id);
+        return existingTask;
+    }
+}

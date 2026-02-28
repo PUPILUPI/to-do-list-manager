@@ -1,93 +1,93 @@
-# to-do-list-manager
+# Домашнее задание: "To-Do List Manager" (MVP на Spring Framework)
+
+## Контекст
+Вы работаете в стартапе, которому нужен минимальный рабочий прототип (MVP) приложения для управления задачами. Ваша цель — создать backend-часть приложения, демонстрируя понимание основных концепций Spring Framework.
+
+## Техническое задание
+
+### Часть 1: Базовое приложение с DI и конфигурацией бинов
+**Цель:** Создать основу приложения с внедрением зависимостей.
+
+**Задачи:**
+1. Создайте проект через Spring Initializr (https://start.spring.io/) или любым другим способом с зависимостями: Spring Boot Starter Web, Spring Boot Starter AOP
+2. Создайте класс `Task` с полями: `id`, `title`, `description`, `completed` и переопределите все основные методы объекта (getter, setter, equals & hashcode, toString)
+3. Создайте интерфейс `TaskRepository` с методами для CRUD операций
+4. Реализуйте два класса репозитория c одним интерфейсом `TaskRepository`:
+    - `InMemoryTaskRepository` (основной, помеченный как `@Primary`)
+    - `StubTaskRepository` (заглушка, с фиксированными данными)
+5. Настройте `StubTaskRepository` через `@Bean` в классе с `@Configuration`, а `InMemoryTaskRepository` через `@Repository`
+6. Создайте `TaskService`, который инжектирует репозиторий через **конструктор**
+7. Создайте сервис `TaskStatisticsService`, который демонстрирует работу `@Qualifier`. Этот сервис должен инжектировать оба репозитория одновременно — один как основной (через `@Primary`), а другой через явное указание с помощью `@Qualifier`. Например, он может показывать, из какого репозитория берутся данные или сравнивать их работу.
+8. Создайте простой REST контроллер для проверки работы по всем CRUD-endpoints
+
+### Часть 2: Жизненный цикл бинов и AOP
+**Цель:** Изучить жизненный цикл бинов и аспектно-ориентированное программирование.
+
+**Задачи:**
+1. Создайте `TaskLifecycleProcessor`, реализующий `BeanPostProcessor`, который логирует создание и инициализацию бинов типа `TaskService` и `TaskRepository`
+2. Добавьте в `TaskService` методы с аннотациями:
+    - **@PostConstruct** - должен выполнять инициализацию кэша. Например, при старте приложения загрузить в память (в поле `Map<String, Task> taskCache`) несколько предопределенных задач из репозитория.
+    - **@PreDestroy** - должен выполнять очистку ресурсов. Например, логировать количество задач в кэше перед уничтожением бина и/или сохранять статистику в файл.
+3. Создайте аспект `LoggingAspect`, который:
+    - Логирует в директории service старт начала работы с методами и логирует конец работы с выводом результатам выполнения (обработать если результат не ожидается)
+    - Использует `@Around` advice
+4.  Добавьте аннотацию `@EnableAspectJAutoProxy` в главный класс приложения (для демонстрации понимания механизма, хотя в Spring Boot она добавляется автоматически).
+
+### Часть 3: Слоистая архитектура и конфигурация
+**Цель:** Реализовать полноценную слоистую архитектуру.
+
+**Задачи:**
+1. Организуйте код по пакетам: `controller`, `service`, `repository`, `config`, `model`, `aspect`
+2. Создайте полноценный `TaskController` с методами:
+    - `GET /api/tasks` - получить все задачи
+    - `GET /api/tasks/{id}` - получить задачу по ID
+    - `POST /api/tasks` - создать новую задачу
+    - `PUT /api/tasks/{id}` - обновить задачу
+    - `DELETE /api/tasks/{id}` - удалить задачу
+3. Перенесите конфигурацию в `application.yaml`:
+    - Настройте порт приложения
+    - Добавьте кастомные свойства (например, `app.name`, `app.version`)
+    - Используйте `@Value` для инжекции этих свойств в каком-либо сервисе (показать пример инжекта, без их прям за действия)
+4. Добавьте поддержку профилей:
+    - `dev` профиль с более детальным логированием
+    - `prod` профиль с настройками для production
+5. **Дополнительно:** Создайте бины с разными скоупами:
+    - **RequestScopedBean** со scope `request` — этот бин должен демонстрировать, что для каждого HTTP-запроса создается новый экземпляр. Реализуйте в нем хранение `requestId` (уникальный идентификатор, генерируемый при создании бина) и времени начала обработки запроса.
+    - **PrototypeScopedBean** со scope `prototype` — этот бин должен создаваться новый при каждом обращении. Реализуйте в нем генератор уникальных идентификаторов для задач, который при каждом создании выдает новый ID на основе UUID.
+
+## Критерии оценивания (10-балльная шкала)
+
+### Часть 1: Базовое приложение (2 балла)
+**Критерий:** Корректная реализация Dependency Injection с демонстрацией понимания ключевых концепций: создание проекта через Spring Initializr, использование `@Primary` и `@Qualifier` для управления инжекцией зависимостей, создание бинов разными способами (`@Bean` и `@Component`). Приложение должно запускаться и демонстрировать работу DI.
+
+### Часть 2: Жизненный цикл и AOP (3 балла)
+**Критерий:** Реализация логирования жизненного цикла бинов через `BeanPostProcessor` (с выводом в логи этапов создания и инициализации) и перехват вызовов методов через AOP с выводом в логи параметров и результатов. Должны быть корректно использованы аннотации `@PostConstruct` (для инициализации кэша) и `@PreDestroy` (для очистки ресурсов).
+
+### Часть 3.1: Архитектура и ендпойты (3 баллов)
+**Критерий:** Чистая слоистая архитектура с работающим REST API (5 эндпоинтов).
+
+### Часть 3.2: Конфигурация (2 баллов)
+**Критерий:** Конфигурация через YAML (кастомные свойства, профили), использованием `@Value` и демонстрацией разных scope бинов (request и prototype).
 
 
+# Важно
 
-## Getting started
+### Работа не будет засчитываться и проверяться, если один из пунктов не выполнился:
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+**Модульные-тесты:**
+- Модульные тесты должны покрыть работу каждого ендпойта TaskController'a.
+- Для тестов используем spring-boot-starter-test и аннотацию @SpringBootTest для тестового метода.
+- Обращение к контроллерам можно осуществлять по localhost через TestRestTemplate.
+- Обращение к бд делается либо через Mockito, либо через заглушки.
+- На каждый endpoint должен быть хотя бы 1 позитивный и 1 негативный тестовый сценарий (тест)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**Билд проекта:** успешный зеленый билд проекта c настроенным GitLab CI, где (в том числе) присутствует шаг прогона тестов (они должны быть все успешными).
 
-## Add your files
+**Названия при МР:**
+- Название ветки и самого МР должна отражать суть задания, для простоты можно сделать на подобии: hometask_1
+- Название коммитов должно отражать полностью описывать проделанную работу (можно и лаконично, но чтобы было понятно)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+**Качество кода и документация:**
+- Читаемость кода, соблюдение соглашений, структура проекта (https://www.oracle.com/java/technologies/javase/codeconventions-introduction.html) (в большинстве случаев вам простого code clean up будет достаточно (в intellij idea это горячие клавиши: ctrl + alt + L))
+- Javadoc на каждый класс (Controller, Service, Repository, Configurations)
 
-```
-cd existing_repo
-git remote add origin https://git.culab.ru/e.belov/to-do-list-manager.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://git.culab.ru/e.belov/to-do-list-manager/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

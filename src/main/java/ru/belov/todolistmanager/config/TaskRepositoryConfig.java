@@ -1,0 +1,30 @@
+package ru.belov.todolistmanager.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import ru.belov.todolistmanager.model.Task;
+import ru.belov.todolistmanager.repository.StubTaskRepository;
+import ru.belov.todolistmanager.repository.TaskRepository;
+
+import java.util.List;
+import java.util.UUID;
+
+@Configuration
+public class TaskRepositoryConfig {
+    @Bean
+    public TaskRepository<Task> stubTaskRepository() {
+        Task firstTask = new Task(
+                UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3b4e5f6a"),
+                "Задача 2",
+                "Описание задачи 2",
+                false);
+
+        Task secondTask = new Task(
+                UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3bbbbbbb"),
+                "homeTask 1",
+                "Выполнить домашнее задание по Spring",
+                false);
+
+        return new StubTaskRepository(List.of(firstTask, secondTask));
+    }
+}
