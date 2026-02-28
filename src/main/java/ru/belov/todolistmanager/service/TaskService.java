@@ -1,5 +1,7 @@
 package ru.belov.todolistmanager.service;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +12,7 @@ import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
@@ -19,12 +22,26 @@ public class TaskService {
     private final String appName;
     private final TaskRepository<Task> taskRepository;
     private final ObjectProvider<PrototypeScopedBean> prototypeProvider;
+    private final Map<UUID, Task> taskCache;
 
     @Autowired
-    public TaskService(@Value("${app.name}") String appName,TaskRepository<Task> taskRepository, ObjectProvider<PrototypeScopedBean> prototypeProvider) {
+    public TaskService(
+            @Value("${app.name}") String appName,
+            TaskRepository<Task> taskRepository,
+            ObjectProvider<PrototypeScopedBean> prototypeProvider,
+            Map<UUID, Task> taskCache) {
         this.appName = appName;
         this.taskRepository = taskRepository;
         this.prototypeProvider = prototypeProvider;
+        this.taskCache = taskCache;
+    }
+
+    @PostConstruct
+    public void initCache() {
+        log.warn("Выполнение метода PostConstruct");
+
+        Task task = taskRepository.findAll().getFirst();
+        taskCache.put(task.getId(), task);
     }
 
     public Task findTask(UUID id) {
@@ -69,4 +86,11 @@ public class TaskService {
         taskRepository.deleteById(id);
         return existingTask;
     }
+
+    @PreDestroy
+    public void clearCache() {
+        log.warn("Всего будет удалено {} задач после @PreDestroy", taskCache.size());
+        taskCache.clear();
+    }
+
 }

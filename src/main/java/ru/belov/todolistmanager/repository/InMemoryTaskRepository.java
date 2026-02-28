@@ -1,5 +1,7 @@
 package ru.belov.todolistmanager.repository;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import ru.belov.todolistmanager.model.Task;
@@ -12,6 +14,24 @@ import java.util.concurrent.ConcurrentHashMap;
 public class InMemoryTaskRepository implements TaskRepository<Task> {
 
     private final Map<UUID, Task> storage = new ConcurrentHashMap<>();
+
+    @PostConstruct
+    public void initCache() {
+        Task firstTask = new Task(
+                UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3b411111"),
+                "Задача 2",
+                "Описание задачи 2",
+                false);
+
+        Task secondTask = new Task(
+                UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3bb22222"),
+                "homeTask 1",
+                "Выполнить домашнее задание по Spring",
+                false);
+
+        storage.put(firstTask.getId(), firstTask);
+        storage.put(secondTask.getId(), secondTask);
+    }
 
     @Override
     public Task save(Task task) {
@@ -40,4 +60,8 @@ public class InMemoryTaskRepository implements TaskRepository<Task> {
         storage.remove(id);
     }
 
+    @PreDestroy
+    public void clearCache() {
+        storage.clear();
+    }
 }

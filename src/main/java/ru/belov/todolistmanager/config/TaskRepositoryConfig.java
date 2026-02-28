@@ -6,7 +6,9 @@ import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.StubTaskRepository;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Configuration
@@ -26,5 +28,10 @@ public class TaskRepositoryConfig {
                 false);
 
         return new StubTaskRepository(List.of(firstTask, secondTask));
+    }
+
+    @Bean
+    public Map<UUID, Task> taskCache() {
+        return new HashMap<>();
     }
 }
