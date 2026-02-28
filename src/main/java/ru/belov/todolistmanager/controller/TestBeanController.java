@@ -13,6 +13,27 @@ import ru.belov.todolistmanager.bean.RequestScopedBean;
 
 import java.util.UUID;
 
+
+/**
+ * Контроллер для тестирования Spring Bean с различными scope (RequestScope и PrototypeScope).
+ * <p>
+ * Предоставляет эндпоинты для проверки того, создаются ли новые экземпляры бинов
+ * при каждом запросе к ApplicationContext.
+ * </p>
+ * Эндпоинты:
+ * <ul>
+ *     <li>/test/request-bean - проверка {@link ru.belov.todolistmanager.bean.RequestScopedBean} </li>
+ *     <li>/test/prototype-bean - проверка {@link ru.belov.todolistmanager.bean.PrototypeScopedBean}</li>
+ * </ul>
+ * <p>
+ * Логирует идентификаторы двух последовательных вызовов одного бина
+ * и результат их сравнения.
+ *<ul>
+ *  <li>При получении бина RequestScopedBean внутри контроллера из контекста получаем один и тот же бин</li>
+ *  <li>При получении бина PrototypeScopedBean внутри контроллера из контекста получаем разные бины</li>
+ *</ul>
+ * </p>
+ */
 @Slf4j
 @RestController
 @RequestMapping("/test")

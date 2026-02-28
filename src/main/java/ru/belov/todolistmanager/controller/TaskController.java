@@ -9,6 +9,20 @@ import ru.belov.todolistmanager.service.TaskService;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * REST-контроллер для управления задачами {@link Task}.
+ * <p>
+ * Предоставляет стандартные CRUD операции через следующие эндпоинты:
+ * </p>
+ * <ul>
+ *     <li>GET /api/tasks - получить все задачи</li>
+ *     <li>GET /api/tasks/{id} - получить задачу по ID</li>
+ *     <li>POST /api/tasks - создать новую задачу</li>
+ *     <li>PUT /api/tasks/{id} - обновить задачу по ID</li>
+ *     <li>DELETE /api/tasks/{id} - удалить задачу по ID</li>
+ * </ul>
+ * <p>
+ */
 @RestController
 @RequestMapping("/api/tasks")
 @RequiredArgsConstructor

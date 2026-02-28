@@ -9,6 +9,29 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+/**
+ * Глобальный обработчик исключений для REST-контроллеров.
+ * <p>
+ * Обрабатывает следующие типы исключений:
+ * </p>
+ * <ul>
+ *     <li>{@link NoSuchElementException} - возвращает HTTP 404 Not Found</li>
+ *     <li>{@link Exception} - все остальные неперехваченные исключения возвращают HTTP 500 Internal Server Error</li>
+ * </ul>
+ * <p>
+ * Формат ответа JSON:
+ * <pre>
+ * {
+ *     "message": "Описание ошибки",
+ *     "status": 404 или 500
+ * }
+ * </pre>
+ * </p>
+ * <p>
+ * Это позволяет клиенту API получать структурированную информацию о возникших ошибках
+ * и упрощает отладку.
+ * </p>
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

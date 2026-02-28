@@ -9,6 +9,9 @@ import ru.belov.todolistmanager.model.Task;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ Базовый crud-репозиторий по тз
+ */
 @Primary
 @Repository
 public class InMemoryTaskRepository implements TaskRepository<Task> {

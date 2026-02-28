@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ stub crud-репозиторий по тз
+ */
 @RequiredArgsConstructor
 public class StubTaskRepository implements TaskRepository<Task>{
     private final List<Task> tasks;

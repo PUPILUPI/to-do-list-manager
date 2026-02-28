@@ -16,6 +16,23 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
+/**
+ * Сервис для управления задачами {@link Task}.
+ * <p>
+ * Обеспечивает бизнес-логику CRUD операций и работу с кешем задач.
+ * Использует {@link TaskRepository} для хранения и извлечения задач,
+ * а также демонстрирует работу прототипного бина {@link PrototypeScopedBean}.
+ * </p>
+ * <p>
+ * Демонстрирует работу:
+ * </p>
+ * <ul>
+ *     <li>{@link PostConstruct} - метод {@link #initCache()} инициализирует кеш с первой задачей из репозитория</li>
+ *     <li>{@link PreDestroy} - метод {@link #clearCache()} очищает кеш перед уничтожением бина</li>
+ *     <li>все это вместе с использованием {@link ru.belov.todolistmanager.aspect.LoggingAspect}</li>
+ *     <li> {@link Value} - для забора параметров из application.yaml</li>
+ * </ul>
+ */
 @Slf4j
 @Service
 public class TaskService {
@@ -92,5 +109,4 @@ public class TaskService {
         log.warn("Всего будет удалено {} задач после @PreDestroy", taskCache.size());
         taskCache.clear();
     }
-
 }

@@ -11,6 +11,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Конфигурация Spring для репозитория задач.
+ * <p>
+ * Создает следующие бины:
+ * </p>
+ * <ul>
+ *     <li>{@link TaskRepository} - заглушка {@link StubTaskRepository} с предзаполненными задачами</li>
+ *     <li>{@link Map} - кеш задач для быстрого доступа по UUID</li>
+ * </ul>
+ */
 @Configuration
 public class TaskRepositoryConfig {
     @Bean
