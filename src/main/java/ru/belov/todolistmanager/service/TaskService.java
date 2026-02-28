@@ -1,9 +1,11 @@
 package ru.belov.todolistmanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import ru.belov.todolistmanager.bean.PrototypeScopedBean;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
@@ -16,11 +18,13 @@ import java.util.UUID;
 public class TaskService {
     private final String appName;
     private final TaskRepository<Task> taskRepository;
+    private final ObjectProvider<PrototypeScopedBean> prototypeProvider;
 
     @Autowired
-    public TaskService(@Value("${app.name}") String appName,TaskRepository<Task> taskRepository) {
+    public TaskService(@Value("${app.name}") String appName,TaskRepository<Task> taskRepository, ObjectProvider<PrototypeScopedBean> prototypeProvider) {
         this.appName = appName;
         this.taskRepository = taskRepository;
+        this.prototypeProvider = prototypeProvider;
     }
 
     public Task findTask(UUID id) {
@@ -31,8 +35,12 @@ public class TaskService {
 
 
     public Task createTask(Task task) {
-        log.info("Создание задачи | task = {}", task);
-        task.setId(UUID.randomUUID());
+        PrototypeScopedBean prototypeBean = prototypeProvider.getObject();
+        UUID uuid = prototypeBean.getRequestId();
+
+        log.info("Создание задачи | id = {}", uuid.toString());
+
+        task.setId(uuid);
 
         return taskRepository.save(task);
     }

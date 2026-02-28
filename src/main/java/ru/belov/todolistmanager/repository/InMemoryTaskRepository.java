@@ -15,7 +15,8 @@ public class InMemoryTaskRepository implements TaskRepository<Task> {
 
     @Override
     public Task save(Task task) {
-        return storage.put(task.getId(), task);
+        storage.put(task.getId(), task);
+        return storage.get(task.getId());
     }
 
     @Override
