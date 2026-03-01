@@ -16,7 +16,7 @@ build:
 
 test:
   stage: test
-  image: gradle:9.6-jdk17
+  image: gradle:9-jdk21
   script:
     - gradle test --no-daemon
   artifacts:
