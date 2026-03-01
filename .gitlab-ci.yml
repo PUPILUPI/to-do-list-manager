@@ -1,0 +1,25 @@
+stages:
+  - build
+  - test
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+build:
+  stage: build
+  image: gradle:9-jdk21
+  script:
+    - gradle clean build --no-daemon
+  artifacts:
+    paths:
+      - build/libs/*.jar
+
+test:
+  stage: test
+  image: gradle:9.6-jdk17
+  script:
+    - gradle test --no-daemon
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/*.xml
