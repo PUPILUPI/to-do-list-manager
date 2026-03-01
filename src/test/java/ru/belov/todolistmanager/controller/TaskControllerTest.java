@@ -3,22 +3,14 @@ package ru.belov.todolistmanager.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.*;
-import ru.belov.todolistmanager.bean.PrototypeScopedBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import ru.belov.todolistmanager.model.Task;
-import ru.belov.todolistmanager.repository.InMemoryTaskRepository;
 import ru.belov.todolistmanager.repository.TaskRepository;
-import ru.belov.todolistmanager.service.TaskService;
 
 import java.util.*;
 
@@ -33,35 +25,12 @@ public class TaskControllerTest {
     @Autowired
     private TestRestTemplate restTemplate;
 
-    @Autowired
-    @Qualifier("testTaskRepository")
+    @MockitoSpyBean
     private TaskRepository<Task> taskRepository;
 
     private String baseUrl;
 
     private Task sampleTask;
-
-    @TestConfiguration
-    static class TestConfig {
-        @Bean
-        public TaskRepository<Task> testTaskRepository() {
-            return Mockito.spy(new InMemoryTaskRepository());
-        }
-
-        @Bean
-        @Primary
-        public TaskService testSpyTaskService(@Value("${app.name}") String appName,
-                                              @Qualifier("testTaskRepository") TaskRepository<Task> testTaskRepository,
-                                              ObjectProvider<PrototypeScopedBean> prototypeProvider,
-                                              Map<UUID, Task> storage
-        ) {
-            return Mockito.spy(new TaskService(
-                    appName,
-                    testTaskRepository,
-                    prototypeProvider,
-                    storage));
-        }
-    }
 
     @BeforeEach
     @SuppressWarnings("unchecked")
