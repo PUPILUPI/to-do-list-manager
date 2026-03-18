@@ -1,8 +1,13 @@
 package ru.belov.todolistmanager.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.belov.todolistmanager.dto.RequestTaskDto;
+import ru.belov.todolistmanager.dto.ResponseTaskDto;
+import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.service.TaskService;
 
@@ -15,43 +20,65 @@ import java.util.UUID;
  * Предоставляет стандартные CRUD операции через следующие эндпоинты:
  * </p>
  * <ul>
- *     <li>GET /api/tasks - получить все задачи</li>
- *     <li>GET /api/tasks/{id} - получить задачу по ID</li>
- *     <li>POST /api/tasks - создать новую задачу</li>
- *     <li>PUT /api/tasks/{id} - обновить задачу по ID</li>
- *     <li>DELETE /api/tasks/{id} - удалить задачу по ID</li>
+ *     <li>GET /api/v1/tasks - получить все задачи</li>
+ *     <li>GET /api/v1/tasks/{id} - получить задачу по ID</li>
+ *     <li>POST /api/v1/tasks - создать новую задачу</li>
+ *     <li>PUT /api/v1/tasks/{id} - обновить задачу по ID</li>
+ *     <li>DELETE /api/v1/tasks/{id} - удалить задачу по ID</li>
  * </ul>
  * <p>
  */
 @RestController
-@RequestMapping("/api/tasks")
+@RequestMapping("/api/v1/tasks")
 @RequiredArgsConstructor
 public class TaskController {
     private final TaskService taskService;
+    private final TaskMapper taskMapper;
 
     @GetMapping
-    public ResponseEntity<List<Task>> getTasks() {
-        return ResponseEntity.ok(taskService.getTasks());
+    public ResponseEntity<List<ResponseTaskDto>> getTasks() {
+        return ResponseEntity.ok(taskService.getTasks()
+                .stream()
+                .map(taskMapper::toResponseDto)
+                .toList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskById(@PathVariable UUID id) {
-        return ResponseEntity.ok(taskService.findTask(id));
+    public ResponseEntity<ResponseTaskDto> getTaskById(@PathVariable UUID id) {
+
+        ResponseTaskDto responseTaskDto = taskMapper.toResponseDto(taskService.findTask(id));
+
+        return ResponseEntity.ok(responseTaskDto);
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task task) {
-        return ResponseEntity.ok(taskService.createTask(task));
+    public ResponseEntity<ResponseTaskDto> createTask(@Valid @RequestBody RequestTaskDto req) {
+
+        Task task = taskMapper.toEntity(req);
+        Task createdTask = taskService.createTask(task);
+        ResponseTaskDto responseTaskDto = taskMapper.toResponseDto(createdTask);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(responseTaskDto);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> updateTask(@PathVariable UUID id,
-                                           @RequestBody Task task) {
-        return ResponseEntity.ok(taskService.updateTask(id, task));
+    public ResponseEntity<ResponseTaskDto> updateTask(@PathVariable UUID id,
+                                           @Valid @RequestBody RequestTaskDto req) {
+
+        Task task = taskMapper.toEntity(req);
+        Task updatedTask = taskService.updateTask(id, task);
+        ResponseTaskDto responseTaskDto = taskMapper.toResponseDto(updatedTask);
+
+        return ResponseEntity.ok(responseTaskDto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Task> deleteTask(@PathVariable UUID id) {
-        return ResponseEntity.ok(taskService.deleteTask(id));
+    public ResponseEntity<ResponseTaskDto> deleteTask(@PathVariable UUID id) {
+
+        Task deletedTask = taskService.deleteTask(id);
+        ResponseTaskDto responseTaskDto = taskMapper.toResponseDto(deletedTask);
+
+        return ResponseEntity.ok(responseTaskDto);
     }
 }

@@ -4,6 +4,7 @@ stages:
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  SPRING_PROFILES_ACTIVE: prod
 
 build:
   stage: build

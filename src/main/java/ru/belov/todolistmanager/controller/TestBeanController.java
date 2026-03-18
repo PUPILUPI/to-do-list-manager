@@ -57,7 +57,7 @@ public class TestBeanController {
         boolean result = checkBeanScope(PrototypeScopedBean.class);
 
         return ResponseEntity.ok(
-                "Результат проверки RequestScopeBean - " + result
+                "Результат проверки PrototypeScopeBean - " + result
         );
     }
 
@@ -65,8 +65,8 @@ public class TestBeanController {
         AbstractBean bean1 = applicationContext.getBean(beanClass);
         AbstractBean bean2 = applicationContext.getBean(beanClass);
 
-        UUID id1 = bean1.getRequestId();
-        UUID id2 = bean2.getRequestId();
+        UUID id1 = bean1.getId();
+        UUID id2 = bean2.getId();
         boolean isEquals = id1.equals(id2);
 
         log.info("Первый вызов id = {} , второй вызов id = {}", id1, id2);

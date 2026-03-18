@@ -32,6 +32,6 @@ public interface TaskRepository <T extends Task> {
     /**
      * Удалить задачу по ID
      */
-    void deleteById(UUID id);
+    T deleteById(UUID id);
 
 }

@@ -11,11 +11,11 @@ import java.util.UUID;
  */
 @Getter
 public abstract class AbstractBean {
-    private final UUID requestId;
+    private final UUID id;
     private final Instant startTime;
 
-    protected AbstractBean(UUID requestId, Instant startTime) {
-        this.requestId = requestId;
+    protected AbstractBean(UUID id, Instant startTime) {
+        this.id = id;
         this.startTime = startTime;
     }
 }

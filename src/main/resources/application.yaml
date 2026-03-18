@@ -1,12 +1,13 @@
 spring:
   application:
     name: to-do-list-manager
-  profiles.active: dev
+  profiles.active: ${SPRING_PROFILES_ACTIVE:dev}
 
 server.port: 8081
 
 app:
   name: to-do-list-manager-custom
+  version: 1.2.3
 
 logging:
   level:

@@ -1,12 +1,12 @@
 package ru.belov.todolistmanager.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.*;
 
 import java.util.UUID;
 
-@Data
-@AllArgsConstructor
+@Getter
+@Setter
+@Builder
 public class Task {
     private UUID id;
     private String title;

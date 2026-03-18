@@ -36,7 +36,8 @@ public class StubTaskRepository implements TaskRepository<Task>{
     }
 
     @Override
-    public void deleteById(UUID id) {
+    public Task deleteById(UUID id) {
+        return null;
     }
 
 }

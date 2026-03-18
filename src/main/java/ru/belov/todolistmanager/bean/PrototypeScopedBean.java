@@ -15,6 +15,6 @@ public class PrototypeScopedBean extends AbstractBean{
 
     public PrototypeScopedBean() {
         super(UUID.randomUUID(), Instant.now());
-        log.info("Логи конструктора - произошла инициализация нового prototype-бина: request ID: {}, start time: {}", super.getRequestId(), super.getStartTime());
+        log.info("Логи конструктора - произошла инициализация нового prototype-бина: request ID: {}, start time: {}", super.getId(), super.getStartTime());
     }
 }

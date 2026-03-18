@@ -25,17 +25,19 @@ import java.util.UUID;
 public class TaskRepositoryConfig {
     @Bean
     public TaskRepository<Task> stubTaskRepository() {
-        Task firstTask = new Task(
-                UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3b4e5f6a"),
-                "Задача 2",
-                "Описание задачи 2",
-                false);
+        Task firstTask = Task.builder()
+                .id(UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3b4e5f6a"))
+                .title("Задача 2")
+                .description("Описание задачи 2")
+                .completed(false)
+                .build();
 
-        Task secondTask = new Task(
-                UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3bbbbbbb"),
-                "homeTask 1",
-                "Выполнить домашнее задание по Spring",
-                false);
+        Task secondTask = Task.builder()
+                .id(UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3bbbbbbb"))
+                .title("homeTask 1")
+                .description("Выполнить домашнее задание по Spring")
+                .completed(false)
+                .build();
 
         return new StubTaskRepository(List.of(firstTask, secondTask));
     }

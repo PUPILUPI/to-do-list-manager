@@ -20,17 +20,19 @@ public class InMemoryTaskRepository implements TaskRepository<Task> {
 
     @PostConstruct
     public void initCache() {
-        Task firstTask = new Task(
-                UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3b411111"),
-                "Задача 2",
-                "Описание задачи 2",
-                false);
+        Task firstTask = Task.builder()
+                .id(UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3b411111"))
+                .title("Задача 2")
+                .description("Описание задачи 2")
+                .completed(false)
+                .build();
 
-        Task secondTask = new Task(
-                UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3bb22222"),
-                "homeTask 1",
-                "Выполнить домашнее задание по Spring",
-                false);
+        Task secondTask = Task.builder()
+                .id(UUID.fromString("3f3a1a2c-2c2f-4f2a-8e7b-1d2c3bb22222"))
+                .title("homeTask 1")
+                .description("Выполнить домашнее задание по Spring")
+                .completed(false)
+                .build();
 
         storage.put(firstTask.getId(), firstTask);
         storage.put(secondTask.getId(), secondTask);
@@ -59,8 +61,8 @@ public class InMemoryTaskRepository implements TaskRepository<Task> {
     }
 
     @Override
-    public void deleteById(UUID id) {
-        storage.remove(id);
+    public Task deleteById(UUID id) {
+        return storage.remove(id);
     }
 
     @PreDestroy

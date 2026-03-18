@@ -9,6 +9,8 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import ru.belov.todolistmanager.dto.ResponseTaskDto;
+import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
@@ -24,6 +26,8 @@ public class TaskControllerTest {
 
     @Autowired
     private TestRestTemplate restTemplate;
+    @Autowired
+    private TaskMapper taskMapper;
 
     @MockitoSpyBean
     private TaskRepository<Task> taskRepository;
@@ -35,13 +39,14 @@ public class TaskControllerTest {
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
-        baseUrl = "http://localhost:" + port + "/api/tasks";
-        sampleTask = new Task(
-                UUID.randomUUID(),
-                "Задача Егора",
-                "мемеме бебебе",
-                false
-        );
+        baseUrl = "http://localhost:" + port + "/api/v1/tasks";
+        sampleTask = Task.builder()
+                .id(UUID.randomUUID())
+                .title("Задача Егора")
+                .description("мемеме бебебе")
+                .completed(false)
+                .build();
+
         Mockito.reset(taskRepository);
     }
 
@@ -49,13 +54,17 @@ public class TaskControllerTest {
     void getTaskById_shouldReturnTask_whenExists() {
         Mockito.doReturn(Optional.of(sampleTask)).when(taskRepository).findById(sampleTask.getId());
 
-        ResponseEntity<Task> response = restTemplate.getForEntity(baseUrl + "/" + sampleTask.getId(), Task.class);
+        ResponseEntity<ResponseTaskDto> response = restTemplate.getForEntity(
+                                                                    baseUrl + "/" + sampleTask.getId(),
+                                                                        ResponseTaskDto.class);
+
+        ResponseTaskDto expectedBody = taskMapper.toResponseDto(sampleTask);
 
         assertAll("Проверка ответа на GET /tasks/{id}",
                 () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
                 () -> {
                     assertNotNull(response.getBody());
-                    assertEquals(sampleTask, response.getBody());
+                    assertEquals(expectedBody, response.getBody());
                 });
     }
 
@@ -64,7 +73,7 @@ public class TaskControllerTest {
         UUID missingId = UUID.randomUUID();
         Mockito.doReturn(Optional.empty()).when(taskRepository).findById(missingId);
 
-        ResponseEntity<Task> response = restTemplate.getForEntity(baseUrl + "/" + missingId, Task.class);
+        ResponseEntity<ResponseTaskDto> response = restTemplate.getForEntity(baseUrl + "/" + missingId, ResponseTaskDto.class);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
@@ -73,28 +82,30 @@ public class TaskControllerTest {
     void createTask_shouldReturnCreatedTask() {
         Mockito.doReturn(sampleTask).when(taskRepository).save(Mockito.any(Task.class));
 
-        ResponseEntity<Task> response = restTemplate.postForEntity(baseUrl, sampleTask, Task.class);
-        Task createdTask = response.getBody();
+        ResponseEntity<ResponseTaskDto> response = restTemplate.postForEntity(baseUrl, sampleTask, ResponseTaskDto.class);
+        ResponseTaskDto createdTask = response.getBody();
+
+        ResponseTaskDto expectedBody = taskMapper.toResponseDto(sampleTask);
 
         assertAll("POST /tasks позитивный",
-                () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
+                () -> assertEquals(HttpStatus.CREATED, response.getStatusCode()),
                 () -> {
                     assertNotNull(createdTask);
-                    assertEquals(sampleTask.getTitle(), createdTask.getTitle());
+                    assertEquals(expectedBody.getTitle(), createdTask.getTitle());
                 },
                 () -> {
                     assertNotNull(createdTask);
-                    assertEquals(sampleTask.getDescription(), createdTask.getDescription());
+                    assertEquals(expectedBody.getDescription(), createdTask.getDescription());
                 },
                 () -> {
                     assertNotNull(createdTask);
-                    assertEquals(sampleTask.isCompleted(), createdTask.isCompleted());
+                    assertEquals(expectedBody.isCompleted(), createdTask.isCompleted());
                 }
         );
     }
 
     @Test
-    void createTask_shouldReturn500_whenInvalidTask() {
+    void createTask_shouldReturn400_whenInvalidTask() {
         String invalidJson = "{ \"title\": \"Test\" ";
 
         HttpHeaders headers = new HttpHeaders();
@@ -104,45 +115,45 @@ public class TaskControllerTest {
 
         ResponseEntity<String> response = restTemplate.postForEntity(baseUrl, request, String.class);
 
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
     }
 
     @Test
-    void deleteTask_shouldCallRepository_whenExists() {
-        Mockito.doReturn(Optional.of(sampleTask)).when(taskRepository).findById(sampleTask.getId());
-        Mockito.doNothing().when(taskRepository).deleteById(sampleTask.getId());
+    void deleteTask_shouldReturnDeletedTask_whenTaskExists() {
+        Mockito.doReturn(sampleTask).when(taskRepository).deleteById(sampleTask.getId());
 
-        ResponseEntity<Task> response = restTemplate.exchange(
+        ResponseEntity<ResponseTaskDto> response = restTemplate.exchange(
                 baseUrl + "/" + sampleTask.getId(),
                 HttpMethod.DELETE,
                 null,
-                Task.class
+                ResponseTaskDto.class
         );
+
+        ResponseTaskDto expectedBody = taskMapper.toResponseDto(sampleTask);
 
         assertAll("DELETE /tasks/{id} проверка кода ответа и вызовов",
                 () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
-                () -> Mockito.verify(taskRepository).findById(sampleTask.getId()),
                 () -> Mockito.verify(taskRepository).deleteById(sampleTask.getId()),
-                () -> assertEquals(sampleTask, response.getBody())
+                () -> assertEquals(expectedBody, response.getBody())
         );
     }
 
     @Test
     void deleteTask_shouldReturn404_whenTaskNotFound() {
+
         UUID missingId = UUID.randomUUID();
+        Mockito.doReturn(null).when(taskRepository).deleteById(missingId);
 
-        Mockito.doReturn(Optional.empty()).when(taskRepository).findById(missingId);
-
-        ResponseEntity<Task> response = restTemplate.exchange(
+        ResponseEntity<ResponseTaskDto> response = restTemplate.exchange(
                 baseUrl + "/" + missingId,
                 HttpMethod.DELETE,
                 null,
-                Task.class
+                ResponseTaskDto.class
         );
 
         assertAll("DELETE /tasks/{id} проверка 404",
                 () -> assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode()),
-                () -> Mockito.verify(taskRepository, Mockito.never()).deleteById(Mockito.any(UUID.class))
+                () -> Mockito.verify(taskRepository).deleteById(Mockito.any(UUID.class))
         );
     }
 
@@ -156,16 +167,18 @@ public class TaskControllerTest {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Task> request = new HttpEntity<>(sampleTask, headers);
 
-        ResponseEntity<Task> response = restTemplate.exchange(
+        ResponseEntity<ResponseTaskDto> response = restTemplate.exchange(
                 baseUrl + "/" + sampleTask.getId(),
                 HttpMethod.PUT,
                 request,
-                Task.class
+                ResponseTaskDto.class
         );
+
+        ResponseTaskDto expectedBody = taskMapper.toResponseDto(sampleTask);
 
         assertAll("PUT /tasks/{id} проверка 200",
                 () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
-                () -> assertEquals(sampleTask, response.getBody())
+                () -> assertEquals(expectedBody, response.getBody())
         );
     }
 
@@ -180,11 +193,11 @@ public class TaskControllerTest {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Task> request = new HttpEntity<>(sampleTask, headers);
 
-        ResponseEntity<Task> response = restTemplate.exchange(
+        ResponseEntity<ResponseTaskDto> response = restTemplate.exchange(
                 baseUrl + "/" + missingId,
                 HttpMethod.PUT,
                 request,
-                Task.class
+                ResponseTaskDto.class
         );
 
         assertAll("PUT /tasks/{id} проверка 404",
@@ -194,12 +207,14 @@ public class TaskControllerTest {
 
     @Test
     void getTasks_shouldReturnListOfTasks() {
-        List<Task> expectedTasks = new ArrayList<>(List.of(sampleTask));
-        Mockito.doReturn(expectedTasks).when(taskRepository).findAll();
+        List<Task> tasks = new ArrayList<>(List.of(sampleTask));
+        Mockito.doReturn(tasks).when(taskRepository).findAll();
+        List<ResponseTaskDto> expectedTasks = tasks.stream().map(taskMapper::toResponseDto).toList();
 
-        ResponseEntity<Task[]> response = restTemplate.getForEntity(baseUrl, Task[].class);
+        ResponseEntity<ResponseTaskDto[]> response = restTemplate.getForEntity(baseUrl, ResponseTaskDto[].class);
+
         assertNotNull(response.getBody());
-        List<Task> foundedTasks = Arrays.asList(response.getBody());
+        List<ResponseTaskDto> foundedTasks = Arrays.asList(response.getBody());
 
         assertAll("GET /tasks позитивный",
                 () -> assertEquals(HttpStatus.OK, response.getStatusCode()),

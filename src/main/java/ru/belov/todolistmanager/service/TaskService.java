@@ -70,7 +70,7 @@ public class TaskService {
 
     public Task createTask(Task task) {
         PrototypeScopedBean prototypeBean = prototypeProvider.getObject();
-        UUID uuid = prototypeBean.getRequestId();
+        UUID uuid = prototypeBean.getId();
 
         log.info("Создание задачи | id = {}", uuid.toString());
 
@@ -85,6 +85,7 @@ public class TaskService {
         log.debug("Поиск задачи для обновления | id = {}", id);
         taskRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Задача не найдена | id = " + id));
+        task.setId(id);
 
         return taskRepository.update(task);
     }
@@ -98,10 +99,11 @@ public class TaskService {
         log.info("Удаление задачи | id = {}", id);
 
         log.debug("Поиск задачи для удаления | id = {}", id);
-        Task existingTask = taskRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Задача не найдена | id = " + id));
-        taskRepository.deleteById(id);
-        return existingTask;
+
+        Task deletedTask = taskRepository.deleteById(id);
+        if (deletedTask == null) throw new NoSuchElementException("Задача не найдена | id = " + id);
+
+        return deletedTask;
     }
 
     @PreDestroy

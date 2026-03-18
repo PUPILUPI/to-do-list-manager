@@ -15,7 +15,7 @@ public class RequestScopedBean extends AbstractBean{
 
     public RequestScopedBean() {
         super(UUID.randomUUID(), Instant.now());
-        log.info("Логи конструктора - произошла инициализация нового request-бина: request ID: {}, start time: {}", super.getRequestId(), super.getStartTime());
+        log.info("Логи конструктора - произошла инициализация нового request-бина: request ID: {}, start time: {}", super.getId(), super.getStartTime());
     }
 
 }
