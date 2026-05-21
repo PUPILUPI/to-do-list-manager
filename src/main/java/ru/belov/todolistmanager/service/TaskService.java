@@ -2,11 +2,13 @@ package ru.belov.todolistmanager.service;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import ru.belov.todolistmanager.bean.PrototypeScopedBean;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
@@ -35,6 +37,7 @@ import java.util.UUID;
  */
 @Slf4j
 @Service
+@Validated
 public class TaskService {
     private final String appName;
     private final TaskRepository<Task> taskRepository;
@@ -79,14 +82,8 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
-    public Task updateTask(UUID id, Task task) {
-        log.info("Обновление задачи | id = {}", id);
-
-        log.debug("Поиск задачи для обновления | id = {}", id);
-        taskRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Задача не найдена | id = " + id));
-        task.setId(id);
-
+    public Task updateTask(@Valid Task task) {
+        log.info("Обновление задачи | id = {}", task.getId());
         return taskRepository.update(task);
     }
 

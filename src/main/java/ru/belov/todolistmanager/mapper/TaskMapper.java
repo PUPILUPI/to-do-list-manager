@@ -1,26 +1,26 @@
 package ru.belov.todolistmanager.mapper;
 
-import org.springframework.stereotype.Component;
-import ru.belov.todolistmanager.dto.RequestTaskDto;
-import ru.belov.todolistmanager.dto.ResponseTaskDto;
+import org.mapstruct.AfterMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+import ru.belov.todolistmanager.dto.TaskCreateDto;
+import ru.belov.todolistmanager.dto.TaskResponseDto;
+import ru.belov.todolistmanager.dto.TaskUpdateDto;
 import ru.belov.todolistmanager.model.Task;
 
-@Component
-public class TaskMapper {
-    public Task toEntity(RequestTaskDto req) {
-        return Task.builder()
-                .title(req.getTitle())
-                .description(req.getDescription())
-                .completed(req.isCompleted())
-                .build();
-    }
+import java.time.LocalDateTime;
 
-    public ResponseTaskDto toResponseDto(Task entity) {
-        return ResponseTaskDto.builder()
-                .id(entity.getId())
-                .title(entity.getTitle())
-                .description(entity.getDescription())
-                .completed(entity.isCompleted())
-                .build();
+@Mapper(componentModel = "spring")
+public interface TaskMapper {
+    Task toEntity(TaskCreateDto dto);
+
+    Task updateEntity(TaskUpdateDto dto, @MappingTarget Task task);
+
+    TaskResponseDto toResponseDto(Task task);
+
+    @AfterMapping
+    default void setDefaults(TaskCreateDto dto, @MappingTarget Task task) {
+        task.setCompleted(false);
+        task.setCreatedAt(LocalDateTime.now());
     }
 }

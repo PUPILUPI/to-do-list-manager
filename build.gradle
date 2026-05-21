@@ -8,9 +8,17 @@ repositories {
     mavenCentral()
 }
 
+ext {
+    lombokVersion = '1.18.38'
+    mapstructVersion = '1.6.3'
+}
+
 dependencies {
-    compileOnly 'org.projectlombok:lombok:1.18.38'
-    annotationProcessor 'org.projectlombok:lombok:1.18.38'
+    compileOnly "org.projectlombok:lombok:$lombokVersion"
+    annotationProcessor "org.projectlombok:lombok:$lombokVersion"
+
+    implementation "org.mapstruct:mapstruct:$mapstructVersion"
+    annotationProcessor "org.mapstruct:mapstruct-processor:$mapstructVersion"
 
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 

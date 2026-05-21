@@ -4,9 +4,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import ru.belov.todolistmanager.dto.RequestTaskDto;
-import ru.belov.todolistmanager.dto.ResponseTaskDto;
+import ru.belov.todolistmanager.dto.TaskCreateDto;
+import ru.belov.todolistmanager.dto.TaskResponseDto;
+import ru.belov.todolistmanager.dto.TaskUpdateDto;
+import ru.belov.todolistmanager.dto.marker.OnCreate;
+import ru.belov.todolistmanager.dto.marker.OnUpdate;
 import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.service.TaskService;
@@ -36,7 +40,7 @@ public class TaskController {
     private final TaskMapper taskMapper;
 
     @GetMapping
-    public ResponseEntity<List<ResponseTaskDto>> getTasks() {
+    public ResponseEntity<List<TaskResponseDto>> getTasks() {
         return ResponseEntity.ok(taskService.getTasks()
                 .stream()
                 .map(taskMapper::toResponseDto)
@@ -44,41 +48,41 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ResponseTaskDto> getTaskById(@PathVariable UUID id) {
+    public ResponseEntity<TaskResponseDto> getTaskById(@PathVariable UUID id) {
 
-        ResponseTaskDto responseTaskDto = taskMapper.toResponseDto(taskService.findTask(id));
+        TaskResponseDto taskResponseDto = taskMapper.toResponseDto(taskService.findTask(id));
 
-        return ResponseEntity.ok(responseTaskDto);
+        return ResponseEntity.ok(taskResponseDto);
     }
 
     @PostMapping
-    public ResponseEntity<ResponseTaskDto> createTask(@Valid @RequestBody RequestTaskDto req) {
+    public ResponseEntity<TaskResponseDto> createTask(@Validated(OnCreate.class) @RequestBody TaskCreateDto dto) {
 
-        Task task = taskMapper.toEntity(req);
+        Task task = taskMapper.toEntity(dto);
         Task createdTask = taskService.createTask(task);
-        ResponseTaskDto responseTaskDto = taskMapper.toResponseDto(createdTask);
+        TaskResponseDto taskResponseDto = taskMapper.toResponseDto(createdTask);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(responseTaskDto);
+                .body(taskResponseDto);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ResponseTaskDto> updateTask(@PathVariable UUID id,
-                                           @Valid @RequestBody RequestTaskDto req) {
+    public ResponseEntity<TaskResponseDto> updateTask(@PathVariable UUID id,
+                                                      @Validated(OnUpdate.class) @RequestBody TaskUpdateDto dto) {
 
-        Task task = taskMapper.toEntity(req);
-        Task updatedTask = taskService.updateTask(id, task);
-        ResponseTaskDto responseTaskDto = taskMapper.toResponseDto(updatedTask);
+        Task updatedEntity = taskMapper.updateEntity(dto, taskService.findTask(id));
+        Task savedEntity = taskService.updateTask(updatedEntity);
+        TaskResponseDto taskResponseDto = taskMapper.toResponseDto(savedEntity);
 
-        return ResponseEntity.ok(responseTaskDto);
+        return ResponseEntity.ok(taskResponseDto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ResponseTaskDto> deleteTask(@PathVariable UUID id) {
+    public ResponseEntity<TaskResponseDto> deleteTask(@PathVariable UUID id) {
 
-        Task deletedTask = taskService.deleteTask(id);
-        ResponseTaskDto responseTaskDto = taskMapper.toResponseDto(deletedTask);
+        Task deletedEntity = taskService.deleteTask(id);
+        TaskResponseDto taskResponseDto = taskMapper.toResponseDto(deletedEntity);
 
-        return ResponseEntity.ok(responseTaskDto);
+        return ResponseEntity.ok(taskResponseDto);
     }
 }

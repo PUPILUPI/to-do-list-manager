@@ -1,5 +1,6 @@
 package ru.belov.todolistmanager.controller;
 
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -80,5 +82,27 @@ public class GlobalExceptionHandler {
         body.put("status", HttpStatus.BAD_REQUEST.value());
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleConstraintViolation(
+            ConstraintViolationException ex
+    ) {
+
+        List<Map<String, String>> errors = ex.getConstraintViolations()
+                .stream()
+                .map(error -> {
+                    Map<String, String> map = new HashMap<>();
+                    map.put("field", error.getPropertyPath().toString());
+                    map.put("message", error.getMessage());
+                    return map;
+                })
+                .toList();
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", 400);
+        body.put("errors", errors);
+
+        return ResponseEntity.badRequest().body(body);
     }
 }
