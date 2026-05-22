@@ -12,6 +12,7 @@ import ru.belov.todolistmanager.mapper.TaskAttachmentMapper;
 import ru.belov.todolistmanager.model.TaskAttachment;
 import ru.belov.todolistmanager.service.AttachmentService;
 
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -26,13 +27,15 @@ public class AttachmentController {
     private final TaskAttachmentMapper attachmentMapper;
 
     @PostMapping("/tasks/{taskId}/attachments")
-    public TaskAttachmentResponseDto upload(
+    public ResponseEntity<TaskAttachmentResponseDto> upload(
             @PathVariable UUID taskId,
             @RequestParam("file") MultipartFile file
     ) {
         TaskAttachment attachment = attachmentService.storeAttachment(taskId, file);
+        TaskAttachmentResponseDto responseDto = attachmentMapper.toResponseDto(attachment);
+        URI location = URI.create("/api/attachments/" + attachment.getId());
 
-        return attachmentMapper.toResponseDto(attachment);
+        return ResponseEntity.created(location).body(responseDto);
     }
 
     @GetMapping("/attachments/{attachmentId}")
@@ -66,10 +69,12 @@ public class AttachmentController {
     }
 
     @GetMapping("/tasks/{taskId}/attachments")
-    public List<TaskAttachmentResponseDto> getAllByTask(@PathVariable UUID taskId) {
-        return attachmentService.getAttachmentsByTaskId(taskId)
+    public ResponseEntity<List<TaskAttachmentResponseDto>> getAllByTask(@PathVariable UUID taskId) {
+        List<TaskAttachmentResponseDto> responseDtos = attachmentService.getAttachmentsByTaskId(taskId)
                 .stream()
                 .map(attachmentMapper::toResponseDto)
                 .toList();
+
+        return ResponseEntity.ok(responseDtos);
     }
 }
