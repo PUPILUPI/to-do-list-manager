@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class AttachmentController {
 
     private final AttachmentService attachmentService;
