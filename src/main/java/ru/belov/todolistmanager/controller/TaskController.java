@@ -1,5 +1,6 @@
 package ru.belov.todolistmanager.controller;
 
+import jakarta.validation.groups.Default;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -55,7 +56,7 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<TaskResponseDto> createTask(@Validated(OnCreate.class) @RequestBody TaskCreateDto dto) {
+    public ResponseEntity<TaskResponseDto> createTask(@Validated({OnCreate.class, Default.class}) @RequestBody TaskCreateDto dto) {
 
         Task task = taskMapper.toEntity(dto);
         Task createdTask = taskService.createTask(task);

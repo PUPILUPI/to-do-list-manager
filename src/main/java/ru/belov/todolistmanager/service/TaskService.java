@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ru.belov.todolistmanager.bean.PrototypeScopedBean;
+import ru.belov.todolistmanager.exception.TaskNotFoundException;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
@@ -67,7 +68,7 @@ public class TaskService {
     public Task findTask(UUID id) {
         log.info("Поиска задачи | id = {}", id);
         return taskRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Задача не найдена | id = " + id));
+                .orElseThrow(() -> new TaskNotFoundException("Задача не найдена | id = " + id));
     }
 
 
@@ -98,7 +99,7 @@ public class TaskService {
         log.debug("Поиск задачи для удаления | id = {}", id);
 
         Task deletedTask = taskRepository.deleteById(id);
-        if (deletedTask == null) throw new NoSuchElementException("Задача не найдена | id = " + id);
+        if (deletedTask == null) throw new TaskNotFoundException("Задача не найдена | id = " + id);
 
         return deletedTask;
     }

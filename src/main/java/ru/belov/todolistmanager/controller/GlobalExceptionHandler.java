@@ -1,18 +1,22 @@
 package ru.belov.todolistmanager.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import ru.belov.todolistmanager.dto.ErrorResponse;
+import ru.belov.todolistmanager.exception.TaskNotFoundException;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
+import java.time.Instant;
+import java.util.*;
 
 /**
  * Глобальный обработчик исключений для REST-контроллеров.
@@ -20,7 +24,7 @@ import java.util.NoSuchElementException;
  * Обрабатывает следующие типы исключений:
  * </p>
  * <ul>
- *     <li>{@link NoSuchElementException} - возвращает HTTP 404 Not Found</li>
+ *     <li>{@link NoSuchElementException} и {@link TaskNotFoundException}- возвращает HTTP 404 Not Found</li>
  *     <li>{@link Exception} - все остальные неперехваченные исключения возвращают HTTP 500 Internal Server Error</li>
  * </ul>
  * <p>
@@ -40,69 +44,160 @@ import java.util.NoSuchElementException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<Map<String, Object>> handleNotFound(NoSuchElementException ex) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("message", ex.getMessage());
-        body.put("status", HttpStatus.NOT_FOUND.value());
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
-    }
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleOther(Exception ex) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("message", ex.getMessage());
-        body.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
-
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
-    }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
-        Map<String, Object> body = new HashMap<>();
+    public ResponseEntity<ErrorResponse> handleValidation(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest req) {
 
-        Map<String, String> errors = new HashMap<>();
+        Map<String, List<String>> errorsListMap = new HashMap<>();
+
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            errors.put(error.getField(), error.getDefaultMessage());
+            errorsListMap.computeIfAbsent(error.getField(), k -> new ArrayList<>())
+                    .add(error.getDefaultMessage());
         }
 
-        body.put("message", "Ошибка валидации");
-        body.put("errors", errors);
-        body.put("status", HttpStatus.BAD_REQUEST.value());
+        Map<String, Object> errors = new HashMap<>(errorsListMap);
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
-    }
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(req.getRequestURI())
+                .details(errors)
+                .build();
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> handleBadRequest(HttpMessageNotReadableException ex) {
-        Map<String, Object> body = new HashMap<>();
-
-        body.put("message", "Некорректный JSON");
-        body.put("status", HttpStatus.BAD_REQUEST.value());
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<Map<String, Object>> handleConstraintViolation(
-            ConstraintViolationException ex
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(
+            ConstraintViolationException ex,
+            HttpServletRequest req
     ) {
 
-        List<Map<String, String>> errors = ex.getConstraintViolations()
+        Map<String, List<String>> errorsListMap = ex.getConstraintViolations()
                 .stream()
-                .map(error -> {
-                    Map<String, String> map = new HashMap<>();
-                    map.put("field", error.getPropertyPath().toString());
-                    map.put("message", error.getMessage());
-                    return map;
-                })
-                .toList();
+                .collect(HashMap::new,
+                        (map, constraint) ->
+                                map.compute(constraint.getPropertyPath().toString(), (k, v) -> {
+                                    if (v == null) v = new ArrayList<>();
+                                    v.add(constraint.getMessage());
+                                    return v;
+                                }),
+                        HashMap::putAll
+                );
 
-        Map<String, Object> body = new HashMap<>();
-        body.put("status", 400);
-        body.put("errors", errors);
+        Map<String, Object> errors = new HashMap<>(errorsListMap);
 
-        return ResponseEntity.badRequest().body(body);
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(req.getRequestURI())
+                .details(errors)
+                .build();
+
+        return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingServletRequestParameter(
+            MissingServletRequestParameterException ex,
+            HttpServletRequest req
+    ) {
+
+        Map<String, Object> details = new HashMap<>(Map.of("error", "Отсутствует обязательный параметр: " + ex.getParameterName()));
+
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(req.getRequestURI())
+                .details(details)
+                .build();
+
+        return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleBadRequest(
+            HttpMessageNotReadableException ex,
+            HttpServletRequest req) {
+
+        Map<String, Object> details = new HashMap<>(Map.of("error", "Невалидный json"));
+
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(req.getRequestURI())
+                .details(details)
+                .build();
+
+        return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoHandlerFound(
+            NoResourceFoundException ex,
+            HttpServletRequest req) {
+
+        Map<String, Object> details = new HashMap<>();
+        details.put("error", "Маршрут не найден");
+        details.put("method", ex.getHttpMethod().name());
+        details.put("resourcePath", ex.getResourcePath());
+
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.NOT_FOUND.value())
+                .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(req.getRequestURI())
+                .details(details)
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+    @ExceptionHandler({TaskNotFoundException.class, NoSuchElementException.class})
+    public ResponseEntity<ErrorResponse> handleNotFound(
+            NoSuchElementException ex,
+            HttpServletRequest req) {
+
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.NOT_FOUND.value())
+                .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(req.getRequestURI())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleOther(
+            Exception ex,
+            HttpServletRequest req,
+            Environment environment
+    ) {
+
+        String errorMessage = environment.matchesProfiles("prod")
+                ? "Внутренняя ошибка сервера"
+                : ex.getMessage();
+
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .error(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                .message(errorMessage)
+                .path(req.getRequestURI())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
     }
 }
