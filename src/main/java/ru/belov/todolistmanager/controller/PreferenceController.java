@@ -21,10 +21,10 @@ public class PreferenceController {
 
     @PostMapping("/view")
     public ResponseEntity<String> setViewPreference(
-            @RequestParam String mode,
+            @RequestParam ViewPreference mode,
             HttpServletResponse response) {
 
-        Cookie cookie = new Cookie(PREFERENCES_ATTRIBUTE_COOKIE_NAME, mode);
+        Cookie cookie = new Cookie(PREFERENCES_ATTRIBUTE_COOKIE_NAME, mode.name());
         cookie.setPath("/");
         response.addCookie(cookie);
 

@@ -1,4 +1,4 @@
-package ru.belov.todolistmanager.controller;
+package ru.belov.todolistmanager.advice;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
