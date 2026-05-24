@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import ru.belov.todolistmanager.controller.api.AttachmentApi;
 import ru.belov.todolistmanager.dto.TaskAttachmentResponseDto;
 import ru.belov.todolistmanager.mapper.TaskAttachmentMapper;
 import ru.belov.todolistmanager.model.TaskAttachment;
@@ -21,7 +22,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
-public class AttachmentController {
+public class AttachmentController implements AttachmentApi {
 
     private final AttachmentService attachmentService;
     private final TaskAttachmentMapper attachmentMapper;

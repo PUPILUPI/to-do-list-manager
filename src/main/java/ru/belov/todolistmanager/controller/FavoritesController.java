@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.belov.todolistmanager.controller.api.FavoritesApi;
 import ru.belov.todolistmanager.dto.TaskResponseDto;
 import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.service.FavoritesService;
@@ -16,7 +17,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/favorites")
 @RequiredArgsConstructor
-public class FavoritesController {
+public class FavoritesController implements FavoritesApi {
 
     private final FavoritesService favoritesService;
     private final TaskMapper taskMapper;

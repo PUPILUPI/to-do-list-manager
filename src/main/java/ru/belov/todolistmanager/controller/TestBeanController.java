@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.belov.todolistmanager.bean.AbstractBean;
 import ru.belov.todolistmanager.bean.PrototypeScopedBean;
 import ru.belov.todolistmanager.bean.RequestScopedBean;
+import ru.belov.todolistmanager.controller.api.TestBeanApi;
 
 import java.util.UUID;
 
@@ -38,7 +39,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/test")
 @RequiredArgsConstructor
-public class TestBeanController {
+public class TestBeanController implements TestBeanApi {
     private final ApplicationContext applicationContext;
 
     @GetMapping("/request-bean")

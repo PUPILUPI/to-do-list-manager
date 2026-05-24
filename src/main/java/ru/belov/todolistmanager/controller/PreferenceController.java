@@ -4,11 +4,12 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.belov.todolistmanager.controller.api.PreferenceApi;
 import ru.belov.todolistmanager.model.ViewPreference;
 
 @RestController
 @RequestMapping("/api/preferences")
-public class PreferenceController {
+public class PreferenceController implements PreferenceApi {
 
     private static final String PREFERENCES_ATTRIBUTE_COOKIE_NAME = "viewPreference";
 
