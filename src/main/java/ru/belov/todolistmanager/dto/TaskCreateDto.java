@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
+import lombok.Setter;
 import ru.belov.todolistmanager.dto.marker.OnCreate;
 import ru.belov.todolistmanager.model.Priority;
 
@@ -14,6 +15,7 @@ import java.util.Set;
 
 @Schema(description = "Запрос на создание задачи")
 @Getter
+@Setter
 public class TaskCreateDto {
 
     @Schema(description = "Заголовок задачи", example = "Купить продукты")

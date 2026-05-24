@@ -9,11 +9,14 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import ru.belov.todolistmanager.dto.TaskCreateDto;
 import ru.belov.todolistmanager.dto.TaskResponseDto;
 import ru.belov.todolistmanager.mapper.TaskMapper;
+import ru.belov.todolistmanager.model.Priority;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
+import java.time.LocalDate;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,18 +37,27 @@ public class TaskControllerTest {
 
     private String baseUrl;
 
+    private TaskCreateDto requestDto;
     private Task sampleTask;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
         baseUrl = "http://localhost:" + port + "/api/v1/tasks";
-        sampleTask = Task.builder()
-                .id(UUID.randomUUID())
-                .title("Задача Егора")
-                .description("мемеме бебебе")
-                .completed(false)
-                .build();
+
+        LocalDate dueDate = LocalDate.now().plusDays(1);
+
+        requestDto = new TaskCreateDto();
+        requestDto.setTitle("Задача Егора");
+        requestDto.setDescription("Собрать статистику и отправить отчет команде");
+        requestDto.setDueDate(dueDate);
+        requestDto.setPriority(Priority.HIGH);
+        requestDto.setTags(Set.of("work", "report"));
+
+        sampleTask = taskMapper.toEntity(requestDto);
+
+        sampleTask.setId(UUID.randomUUID());
+        sampleTask.setCompleted(false);
 
         Mockito.reset(taskRepository);
     }
@@ -55,8 +67,8 @@ public class TaskControllerTest {
         Mockito.doReturn(Optional.of(sampleTask)).when(taskRepository).findById(sampleTask.getId());
 
         ResponseEntity<TaskResponseDto> response = restTemplate.getForEntity(
-                                                                    baseUrl + "/" + sampleTask.getId(),
-                                                                        TaskResponseDto.class);
+                baseUrl + "/" + sampleTask.getId(),
+                TaskResponseDto.class);
 
         TaskResponseDto expectedBody = taskMapper.toResponseDto(sampleTask);
 
@@ -80,27 +92,29 @@ public class TaskControllerTest {
 
     @Test
     void createTask_shouldReturnCreatedTask() {
+
         Mockito.doReturn(sampleTask).when(taskRepository).save(Mockito.any(Task.class));
 
-        ResponseEntity<TaskResponseDto> response = restTemplate.postForEntity(baseUrl, sampleTask, TaskResponseDto.class);
-        TaskResponseDto createdTask = response.getBody();
+        ResponseEntity<TaskResponseDto> response =
+                restTemplate.postForEntity(
+                        baseUrl,
+                        requestDto,
+                        TaskResponseDto.class
+                );
 
-        TaskResponseDto expectedBody = taskMapper.toResponseDto(sampleTask);
+        TaskResponseDto body = response.getBody();
+        assertNotNull(body);
 
-        assertAll("POST /tasks позитивный",
+        assertAll(
                 () -> assertEquals(HttpStatus.CREATED, response.getStatusCode()),
-                () -> {
-                    assertNotNull(createdTask);
-                    assertEquals(expectedBody.getTitle(), createdTask.getTitle());
-                },
-                () -> {
-                    assertNotNull(createdTask);
-                    assertEquals(expectedBody.getDescription(), createdTask.getDescription());
-                },
-                () -> {
-                    assertNotNull(createdTask);
-                    assertEquals(expectedBody.isCompleted(), createdTask.isCompleted());
-                }
+
+                () -> assertEquals(requestDto.getTitle(), body.getTitle()),
+                () -> assertEquals(requestDto.getDescription(), body.getDescription()),
+                () -> assertEquals(sampleTask.isCompleted(), body.isCompleted()),
+                () -> assertEquals(sampleTask.getCreatedAt(), body.getCreatedAt()),
+                () -> assertEquals(requestDto.getDueDate(), body.getDueDate()),
+                () -> assertEquals(requestDto.getPriority(), body.getPriority()),
+                () -> assertEquals(requestDto.getTags(), body.getTags())
         );
     }
 
