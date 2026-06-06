@@ -133,7 +133,7 @@ public class TaskControllerTest {
     }
 
     @Test
-    void deleteTask_shouldReturnDeletedTask_whenTaskExists() {
+    void deleteTask_shouldDeleteTask_whenTaskExists() {
         Mockito.doReturn(sampleTask).when(taskRepository).deleteById(sampleTask.getId());
 
         ResponseEntity<TaskResponseDto> response = restTemplate.exchange(
@@ -143,12 +143,9 @@ public class TaskControllerTest {
                 TaskResponseDto.class
         );
 
-        TaskResponseDto expectedBody = taskMapper.toResponseDto(sampleTask);
-
         assertAll("DELETE /tasks/{id} проверка кода ответа и вызовов",
-                () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
-                () -> Mockito.verify(taskRepository).deleteById(sampleTask.getId()),
-                () -> assertEquals(expectedBody, response.getBody())
+                () -> assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode()),
+                () -> Mockito.verify(taskRepository).deleteById(sampleTask.getId())
         );
     }
 
