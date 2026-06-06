@@ -1,8 +1,6 @@
 package ru.belov.todolistmanager.mapper;
 
-import org.mapstruct.AfterMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.MappingTarget;
+import org.mapstruct.*;
 import ru.belov.todolistmanager.dto.TaskCreateDto;
 import ru.belov.todolistmanager.dto.TaskResponseDto;
 import ru.belov.todolistmanager.dto.TaskUpdateDto;
@@ -14,6 +12,9 @@ import java.time.LocalDateTime;
 public interface TaskMapper {
     Task toEntity(TaskCreateDto dto);
 
+    @BeanMapping(
+            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+    )
     Task updateEntity(TaskUpdateDto dto, @MappingTarget Task task);
 
     TaskResponseDto toResponseDto(Task task);

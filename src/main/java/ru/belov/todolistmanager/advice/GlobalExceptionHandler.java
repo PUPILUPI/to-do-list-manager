@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import ru.belov.todolistmanager.dto.ErrorResponse;
+import ru.belov.todolistmanager.exception.AttachmentNotFoundException;
+import ru.belov.todolistmanager.exception.StorageFileNotFoundException;
 import ru.belov.todolistmanager.exception.TaskNotFoundException;
 
 import java.time.Instant;
@@ -163,7 +165,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 
-    @ExceptionHandler({TaskNotFoundException.class, NoSuchElementException.class})
+    @ExceptionHandler({
+            TaskNotFoundException.class,
+            AttachmentNotFoundException.class,
+            StorageFileNotFoundException.class,
+            NoSuchElementException.class
+    })
     public ResponseEntity<ErrorResponse> handleNotFound(
             NoSuchElementException ex,
             HttpServletRequest req) {

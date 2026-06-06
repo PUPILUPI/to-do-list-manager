@@ -10,13 +10,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ru.belov.todolistmanager.bean.PrototypeScopedBean;
+import ru.belov.todolistmanager.dto.TaskResponseDto;
+import ru.belov.todolistmanager.dto.TaskUpdateDto;
 import ru.belov.todolistmanager.exception.TaskNotFoundException;
+import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 
 /**
@@ -43,6 +45,7 @@ public class TaskService {
     private final String appName;
     private final TaskRepository<Task> taskRepository;
     private final ObjectProvider<PrototypeScopedBean> prototypeProvider;
+    private final TaskMapper taskMapper;
     private final Map<UUID, Task> taskCache;
 
     @Autowired
@@ -50,11 +53,13 @@ public class TaskService {
             @Value("${app.name}") String appName,
             TaskRepository<Task> taskRepository,
             ObjectProvider<PrototypeScopedBean> prototypeProvider,
+            TaskMapper taskMapper,
             Map<UUID, Task> taskCache) {
         this.appName = appName;
         this.taskRepository = taskRepository;
         this.prototypeProvider = prototypeProvider;
         this.taskCache = taskCache;
+        this.taskMapper = taskMapper;
     }
 
     @PostConstruct
@@ -83,9 +88,14 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
-    public Task updateTask(@Valid Task task) {
-        log.info("Обновление задачи | id = {}", task.getId());
-        return taskRepository.update(task);
+    public TaskResponseDto updateTask(UUID taskId, @Valid TaskUpdateDto dto) {
+
+        log.info("Обновление задачи | id = {}", taskId);
+
+        Task updatedEntity = taskMapper.updateEntity(dto, findTask(taskId));
+        Task savedEntity = taskRepository.update(updatedEntity);
+
+        return taskMapper.toResponseDto(savedEntity);
     }
 
     public List<Task> getTasks() {
@@ -93,15 +103,13 @@ public class TaskService {
         return taskRepository.findAll();
     }
 
-    public Task deleteTask(UUID id) {
+    public void deleteTask(UUID id) {
         log.info("Удаление задачи | id = {}", id);
 
         log.debug("Поиск задачи для удаления | id = {}", id);
 
         Task deletedTask = taskRepository.deleteById(id);
         if (deletedTask == null) throw new TaskNotFoundException("Задача не найдена | id = " + id);
-
-        return deletedTask;
     }
 
     @PreDestroy

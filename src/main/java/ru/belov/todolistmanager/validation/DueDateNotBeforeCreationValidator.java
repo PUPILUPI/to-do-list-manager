@@ -11,13 +11,14 @@ import java.time.LocalDate;
 public class DueDateNotBeforeCreationValidator implements ConstraintValidator<DueDateNotBeforeCreation, Task> {
     @Override
     public boolean isValid(Task task, ConstraintValidatorContext constraintValidatorContext) {
-        if (task.getDueDate() == null) return true;
+
+        if (task.getDueDate() == null || task.getCreatedAt() == null) return true;
 
         LocalDate createdAt = task.getCreatedAt().toLocalDate();
         LocalDate dueDate = task.getDueDate();
 
         log.info("Валидация полей createdAt={}, dueDate={}", createdAt, dueDate);
-        if (dueDate.isBefore(createdAt.plusDays(1))) {
+        if (dueDate.isBefore(createdAt)) {
             constraintValidatorContext.disableDefaultConstraintViolation();
             constraintValidatorContext.buildConstraintViolationWithTemplate(
                     String.format("Поле dueDate должно быть минимум на 1 день больше чем createdAt | dueDate=%s, createdAt=%s ",

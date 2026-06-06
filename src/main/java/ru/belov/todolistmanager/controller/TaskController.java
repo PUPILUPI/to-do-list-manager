@@ -71,19 +71,14 @@ public class TaskController implements TaskApi {
     public ResponseEntity<TaskResponseDto> updateTask(@PathVariable UUID id,
                                                       @Validated(OnUpdate.class) @RequestBody TaskUpdateDto dto) {
 
-        Task updatedEntity = taskMapper.updateEntity(dto, taskService.findTask(id));
-        Task savedEntity = taskService.updateTask(updatedEntity);
-        TaskResponseDto taskResponseDto = taskMapper.toResponseDto(savedEntity);
-
-        return ResponseEntity.ok(taskResponseDto);
+        TaskResponseDto updatedResponseDto = taskService.updateTask(id, dto);
+        return ResponseEntity.ok(updatedResponseDto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<TaskResponseDto> deleteTask(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteTask(@PathVariable UUID id) {
 
-        Task deletedEntity = taskService.deleteTask(id);
-        TaskResponseDto taskResponseDto = taskMapper.toResponseDto(deletedEntity);
-
-        return ResponseEntity.ok(taskResponseDto);
+        taskService.deleteTask(id);
+        return ResponseEntity.noContent().build();
     }
 }

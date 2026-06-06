@@ -22,7 +22,7 @@ public class FavoritesController implements FavoritesApi {
     private final FavoritesService favoritesService;
     private final TaskMapper taskMapper;
 
-    private static final String FAVORITES_ATTRIBUTE_COOKIE_NAME = "favorites";
+    private static final String FAVORITES_TASKS_IDS_ATTRIBUTE_COOKIE_NAME = "favoriteTaskIds";
 
 
     @PostMapping("/{taskId}")
@@ -57,11 +57,11 @@ public class FavoritesController implements FavoritesApi {
     @SuppressWarnings("unchecked")
     private Set<UUID> getFavoritesFromSession(HttpSession httpSession) {
 
-        Object favorites = httpSession.getAttribute(FAVORITES_ATTRIBUTE_COOKIE_NAME);
+        Object favorites = httpSession.getAttribute(FAVORITES_TASKS_IDS_ATTRIBUTE_COOKIE_NAME);
 
         if (favorites == null) {
             Set<UUID> set = new HashSet<>();
-            httpSession.setAttribute(FAVORITES_ATTRIBUTE_COOKIE_NAME, set);
+            httpSession.setAttribute(FAVORITES_TASKS_IDS_ATTRIBUTE_COOKIE_NAME, set);
             return set;
         }
 

@@ -6,10 +6,13 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import ru.belov.todolistmanager.exception.AttachmentNotFoundException;
+import ru.belov.todolistmanager.exception.StorageFileNotFoundException;
 import ru.belov.todolistmanager.model.TaskAttachment;
 import ru.belov.todolistmanager.repository.TaskAttachmentRepository;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -49,8 +52,9 @@ public class AttachmentService {
         String storedFileName = UUID.randomUUID() + extension;
 
         Path filePath = Paths.get(UPLOAD_DIR, storedFileName);
-        try {
-            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+        try (InputStream inputStream = file.getInputStream()) {
+            Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             throw new RuntimeException("Ошибка сохранения файла", e);
         }
@@ -70,7 +74,7 @@ public class AttachmentService {
 
     public TaskAttachment getAttachment(UUID attachmentId) {
         return attachmentRepository.findById(attachmentId)
-                .orElseThrow(() -> new IllegalArgumentException("Вложение не найдено | id = " + attachmentId));
+                .orElseThrow(() -> new AttachmentNotFoundException("Вложение не найдено | id = " + attachmentId));
     }
 
     public Resource loadAsResource(UUID attachmentId) {
@@ -82,7 +86,7 @@ public class AttachmentService {
         Resource resource = new FileSystemResource(filePath);
 
         if (!resource.exists() || !resource.isReadable()) {
-            throw new RuntimeException("Файл не найден или недоступен");
+            throw new StorageFileNotFoundException("Файл " + attachment.getStoredFileName() + " недоступен или поврежден");
         }
 
         return resource;
@@ -104,6 +108,7 @@ public class AttachmentService {
     }
 
     public List<TaskAttachment> getAttachmentsByTaskId(UUID taskId) {
+        taskService.findTask(taskId);
         return attachmentRepository.findByTaskId(taskId);
     }
 }

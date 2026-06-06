@@ -82,5 +82,5 @@ public interface TaskApi {
                     schema = @Schema(implementation = ErrorResponse.class)
             )
     )
-    ResponseEntity<TaskResponseDto> deleteTask(UUID id);
+    ResponseEntity<Void> deleteTask(UUID id);
 }
