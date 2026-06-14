@@ -1,10 +1,11 @@
 stages:
-  - build
   - test
+  - build
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   SPRING_PROFILES_ACTIVE: prod
+  TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
 
 build:
   stage: build
@@ -23,6 +24,7 @@ test:
   tags:
     - mac-egor
   script:
+    - echo "api.version=1.44" > ~/.docker-java.properties
     - gradle test --no-daemon
   artifacts:
     when: always
