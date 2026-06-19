@@ -6,12 +6,16 @@ import ru.belov.todolistmanager.dto.TaskResponseDto;
 import ru.belov.todolistmanager.dto.TaskUpdateDto;
 import ru.belov.todolistmanager.model.Task;
 
-import java.time.LocalDateTime;
-
 @Mapper(componentModel = "spring")
 public interface TaskMapper {
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "completed", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "attachments", ignore = true)
     Task toEntity(TaskCreateDto dto);
 
+    @Mapping(target = "attachments", ignore = true)
     @BeanMapping(
             nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
     )
@@ -22,6 +26,5 @@ public interface TaskMapper {
     @AfterMapping
     default void setDefaults(TaskCreateDto dto, @MappingTarget Task task) {
         task.setCompleted(false);
-        task.setCreatedAt(LocalDateTime.now());
     }
 }

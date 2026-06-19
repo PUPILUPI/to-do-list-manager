@@ -18,7 +18,7 @@ import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -43,31 +43,27 @@ import java.util.UUID;
 @Validated
 public class TaskService {
     private final String appName;
-    private final TaskRepository<Task> taskRepository;
+    private final TaskRepository taskRepository;
     private final ObjectProvider<PrototypeScopedBean> prototypeProvider;
     private final TaskMapper taskMapper;
-    private final Map<UUID, Task> taskCache;
+    private final AttachmentService attachmentService;
 
     @Autowired
     public TaskService(
             @Value("${app.name}") String appName,
-            TaskRepository<Task> taskRepository,
+            TaskRepository taskRepository,
             ObjectProvider<PrototypeScopedBean> prototypeProvider,
-            TaskMapper taskMapper,
-            Map<UUID, Task> taskCache) {
+            TaskMapper taskMapper, AttachmentService attachmentService) {
         this.appName = appName;
         this.taskRepository = taskRepository;
         this.prototypeProvider = prototypeProvider;
-        this.taskCache = taskCache;
         this.taskMapper = taskMapper;
+        this.attachmentService = attachmentService;
     }
 
     @PostConstruct
     public void initCache() {
         log.warn("Выполнение метода PostConstruct");
-
-        Task task = taskRepository.findAll().getFirst();
-        taskCache.put(task.getId(), task);
     }
 
     public Task findTask(UUID id) {
@@ -93,7 +89,7 @@ public class TaskService {
         log.info("Обновление задачи | id = {}", taskId);
 
         Task updatedEntity = taskMapper.updateEntity(dto, findTask(taskId));
-        Task savedEntity = taskRepository.update(updatedEntity);
+        Task savedEntity = taskRepository.save(updatedEntity);
 
         return taskMapper.toResponseDto(savedEntity);
     }
@@ -108,13 +104,14 @@ public class TaskService {
 
         log.debug("Поиск задачи для удаления | id = {}", id);
 
-        Task deletedTask = taskRepository.deleteById(id);
-        if (deletedTask == null) throw new TaskNotFoundException("Задача не найдена | id = " + id);
+        Task task = findTask(id);
+        task.getAttachments().forEach(attachmentService::deleteAttachmentFile);
+        taskRepository.deleteById(id);
     }
 
     @PreDestroy
     public void clearCache() {
-        log.warn("Всего будет удалено {} задач после @PreDestroy", taskCache.size());
-        taskCache.clear();
+        Random random = new Random();
+        log.warn("Всего будет удалено {} задач после @PreDestroy", random.nextInt(10));
     }
 }

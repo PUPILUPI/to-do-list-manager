@@ -1,5 +1,6 @@
 package ru.belov.todolistmanager.service;
 
+import com.github.f4b6a3.uuid.UuidCreator;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.FileSystemResource;
@@ -8,8 +9,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import ru.belov.todolistmanager.exception.AttachmentNotFoundException;
 import ru.belov.todolistmanager.exception.StorageFileNotFoundException;
+import ru.belov.todolistmanager.exception.TaskNotFoundException;
+import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.model.TaskAttachment;
 import ru.belov.todolistmanager.repository.TaskAttachmentRepository;
+import ru.belov.todolistmanager.repository.TaskRepository;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,7 +31,7 @@ public class AttachmentService {
     private static final String UPLOAD_DIR = "uploads";
 
     private final TaskAttachmentRepository attachmentRepository;
-    private final TaskService taskService;
+    private final TaskRepository taskRepository;
 
     @PostConstruct
     private void initStorage() {
@@ -40,7 +44,7 @@ public class AttachmentService {
 
     public TaskAttachment storeAttachment(UUID taskId, MultipartFile file) {
 
-        taskService.findTask(taskId);
+        Task task = findTaskById(taskId);
 
         String originalFilename = file.getOriginalFilename();
         String extension = "";
@@ -49,7 +53,7 @@ public class AttachmentService {
             extension = originalFilename.substring(originalFilename.lastIndexOf("."));
         }
 
-        String storedFileName = UUID.randomUUID() + extension;
+        String storedFileName = UuidCreator.getTimeOrderedEpoch() + extension;
 
         Path filePath = Paths.get(UPLOAD_DIR, storedFileName);
 
@@ -60,8 +64,8 @@ public class AttachmentService {
         }
 
         TaskAttachment attachment = TaskAttachment.builder()
-                .id(UUID.randomUUID())
-                .taskId(taskId)
+                .id(UuidCreator.getTimeOrderedEpoch())
+                .task(task)
                 .fileName(originalFilename)
                 .storedFileName(storedFileName)
                 .contentType(file.getContentType())
@@ -96,6 +100,12 @@ public class AttachmentService {
 
         TaskAttachment attachment = getAttachment(attachmentId);
 
+        deleteAttachmentFile(attachment);
+        attachmentRepository.deleteById(attachmentId);
+    }
+
+    public void deleteAttachmentFile(TaskAttachment attachment) {
+
         Path filePath = Paths.get(UPLOAD_DIR, attachment.getStoredFileName());
 
         try {
@@ -103,12 +113,15 @@ public class AttachmentService {
         } catch (IOException e) {
             throw new RuntimeException("Ошибка удаления файла", e);
         }
-
-        attachmentRepository.deleteById(attachmentId);
     }
 
     public List<TaskAttachment> getAttachmentsByTaskId(UUID taskId) {
-        taskService.findTask(taskId);
+        findTaskById(taskId);
         return attachmentRepository.findByTaskId(taskId);
+    }
+
+    private Task findTaskById(UUID taskId) {
+        return taskRepository.findById(taskId)
+                .orElseThrow(() -> new TaskNotFoundException("Задача не найдена | id = " + taskId));
     }
 }

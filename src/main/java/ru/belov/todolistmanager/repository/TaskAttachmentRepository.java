@@ -1,21 +1,14 @@
 package ru.belov.todolistmanager.repository;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 import ru.belov.todolistmanager.model.TaskAttachment;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
-public interface TaskAttachmentRepository {
-    TaskAttachment save(TaskAttachment attachment);
 
-    Optional<TaskAttachment> findById(UUID id);
-
-    List<TaskAttachment> findAll();
-
-    TaskAttachment update(TaskAttachment attachment);
-
-    TaskAttachment deleteById(UUID id);
-
+@Repository
+public interface TaskAttachmentRepository extends JpaRepository<TaskAttachment, UUID> {
     List<TaskAttachment> findByTaskId(UUID taskId);
 }
