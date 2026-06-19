@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ru.belov.todolistmanager.bean.PrototypeScopedBean;
+import ru.belov.todolistmanager.dto.TaskCreateDto;
 import ru.belov.todolistmanager.dto.TaskResponseDto;
 import ru.belov.todolistmanager.dto.TaskUpdateDto;
 import ru.belov.todolistmanager.exception.TaskNotFoundException;
@@ -66,37 +67,39 @@ public class TaskService {
         log.warn("Выполнение метода PostConstruct");
     }
 
-    public Task findTask(UUID id) {
-        log.info("Поиска задачи | id = {}", id);
-        return taskRepository.findById(id)
-                .orElseThrow(() -> new TaskNotFoundException("Задача не найдена | id = " + id));
+    public TaskResponseDto findTask(UUID id) {
+        return taskMapper.toResponseDto(findTaskById(id));
     }
 
 
-    public Task createTask(Task task) {
+    public TaskResponseDto createTask(TaskCreateDto dto) {
+
         PrototypeScopedBean prototypeBean = prototypeProvider.getObject();
         UUID uuid = prototypeBean.getId();
 
         log.info("Создание задачи | id = {}", uuid.toString());
+        Task newTask = taskMapper.toEntity(dto);
+        newTask.setId(uuid);
+        Task createdTask = taskRepository.save(newTask);
 
-        task.setId(uuid);
-
-        return taskRepository.save(task);
+        return taskMapper.toResponseDto(createdTask);
     }
 
     public TaskResponseDto updateTask(UUID taskId, @Valid TaskUpdateDto dto) {
 
         log.info("Обновление задачи | id = {}", taskId);
 
-        Task updatedEntity = taskMapper.updateEntity(dto, findTask(taskId));
+        Task updatedEntity = taskMapper.updateEntity(dto, findTaskById(taskId));
         Task savedEntity = taskRepository.save(updatedEntity);
 
         return taskMapper.toResponseDto(savedEntity);
     }
 
-    public List<Task> getTasks() {
+    public List<TaskResponseDto> getTasks() {
         log.info("Получение списка задач");
-        return taskRepository.findAll();
+        return taskRepository.findAll().stream()
+                .map(taskMapper::toResponseDto)
+                .toList();
     }
 
     public void deleteTask(UUID id) {
@@ -104,7 +107,7 @@ public class TaskService {
 
         log.debug("Поиск задачи для удаления | id = {}", id);
 
-        Task task = findTask(id);
+        Task task = findTaskById(id);
         task.getAttachments().forEach(attachmentService::deleteAttachmentFile);
         taskRepository.deleteById(id);
     }
@@ -113,5 +116,11 @@ public class TaskService {
     public void clearCache() {
         Random random = new Random();
         log.warn("Всего будет удалено {} задач после @PreDestroy", random.nextInt(10));
+    }
+
+    private Task findTaskById(UUID taskId) {
+        log.info("Поиска задачи | id = {}", taskId);
+        return taskRepository.findById(taskId)
+                .orElseThrow(() -> new TaskNotFoundException("Задача не найдена | id = " + taskId));
     }
 }

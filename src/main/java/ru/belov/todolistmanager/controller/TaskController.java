@@ -12,7 +12,6 @@ import ru.belov.todolistmanager.dto.TaskResponseDto;
 import ru.belov.todolistmanager.dto.TaskUpdateDto;
 import ru.belov.todolistmanager.dto.marker.OnCreate;
 import ru.belov.todolistmanager.dto.marker.OnUpdate;
-import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.service.TaskService;
 
@@ -38,33 +37,21 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TaskController implements TaskApi {
     private final TaskService taskService;
-    private final TaskMapper taskMapper;
 
     @GetMapping
     public ResponseEntity<List<TaskResponseDto>> getTasks() {
-        return ResponseEntity.ok(taskService.getTasks()
-                .stream()
-                .map(taskMapper::toResponseDto)
-                .toList());
+        return ResponseEntity.ok(taskService.getTasks());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<TaskResponseDto> getTaskById(@PathVariable UUID id) {
-
-        TaskResponseDto taskResponseDto = taskMapper.toResponseDto(taskService.findTask(id));
-
-        return ResponseEntity.ok(taskResponseDto);
+        return ResponseEntity.ok(taskService.findTask(id));
     }
 
     @PostMapping
     public ResponseEntity<TaskResponseDto> createTask(@Validated({OnCreate.class, Default.class}) @RequestBody TaskCreateDto dto) {
-
-        Task task = taskMapper.toEntity(dto);
-        Task createdTask = taskService.createTask(task);
-        TaskResponseDto taskResponseDto = taskMapper.toResponseDto(createdTask);
-
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(taskResponseDto);
+                .body(taskService.createTask(dto));
     }
 
     @PutMapping("/{id}")

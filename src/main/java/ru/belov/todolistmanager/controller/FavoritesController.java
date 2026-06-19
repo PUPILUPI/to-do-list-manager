@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.belov.todolistmanager.controller.api.FavoritesApi;
 import ru.belov.todolistmanager.dto.TaskResponseDto;
-import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.service.FavoritesService;
 
 import java.util.HashSet;
@@ -20,7 +19,6 @@ import java.util.UUID;
 public class FavoritesController implements FavoritesApi {
 
     private final FavoritesService favoritesService;
-    private final TaskMapper taskMapper;
 
     private static final String FAVORITES_TASKS_IDS_ATTRIBUTE_COOKIE_NAME = "favoriteTaskIds";
 
@@ -48,7 +46,6 @@ public class FavoritesController implements FavoritesApi {
 
         Set<UUID> favoritesIds = getFavoritesFromSession(httpSession);
         List<TaskResponseDto> favoritesDto = favoritesService.getFavorites(favoritesIds).stream()
-                .map(taskMapper::toResponseDto)
                 .toList();
 
         return ResponseEntity.ok(favoritesDto);

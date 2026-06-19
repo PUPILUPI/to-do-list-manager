@@ -2,7 +2,7 @@ package ru.belov.todolistmanager.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.belov.todolistmanager.model.Task;
+import ru.belov.todolistmanager.dto.TaskResponseDto;
 
 import java.util.List;
 import java.util.Set;
@@ -23,7 +23,7 @@ public class FavoritesService {
         favoritesIds.remove(taskId);
     }
 
-    public List<Task> getFavorites(Set<UUID> favoritesIds) {
+    public List<TaskResponseDto> getFavorites(Set<UUID> favoritesIds) {
         return favoritesIds.stream()
                 .map(taskService::findTask)
                 .toList();

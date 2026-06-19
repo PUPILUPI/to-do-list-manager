@@ -7,9 +7,11 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import ru.belov.todolistmanager.dto.TaskAttachmentResponseDto;
 import ru.belov.todolistmanager.exception.AttachmentNotFoundException;
 import ru.belov.todolistmanager.exception.StorageFileNotFoundException;
 import ru.belov.todolistmanager.exception.TaskNotFoundException;
+import ru.belov.todolistmanager.mapper.TaskAttachmentMapper;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.model.TaskAttachment;
 import ru.belov.todolistmanager.repository.TaskAttachmentRepository;
@@ -32,6 +34,8 @@ public class AttachmentService {
 
     private final TaskAttachmentRepository attachmentRepository;
     private final TaskRepository taskRepository;
+    private final TaskAttachmentMapper attachmentMapper;
+    private final TaskAttachmentMapper taskAttachmentMapper;
 
     @PostConstruct
     private void initStorage() {
@@ -42,7 +46,7 @@ public class AttachmentService {
         }
     }
 
-    public TaskAttachment storeAttachment(UUID taskId, MultipartFile file) {
+    public TaskAttachmentResponseDto storeAttachment(UUID taskId, MultipartFile file) {
 
         Task task = findTaskById(taskId);
 
@@ -72,8 +76,9 @@ public class AttachmentService {
                 .size(file.getSize())
                 .uploadedAt(LocalDateTime.now())
                 .build();
+        TaskAttachment taskAttachmentEntity = attachmentRepository.save(attachment);
 
-        return attachmentRepository.save(attachment);
+        return attachmentMapper.toResponseDto(taskAttachmentEntity);
     }
 
     public TaskAttachment getAttachment(UUID attachmentId) {
@@ -115,9 +120,11 @@ public class AttachmentService {
         }
     }
 
-    public List<TaskAttachment> getAttachmentsByTaskId(UUID taskId) {
+    public List<TaskAttachmentResponseDto> getAttachmentsByTaskId(UUID taskId) {
         findTaskById(taskId);
-        return attachmentRepository.findByTaskId(taskId);
+        return attachmentRepository.findByTaskId(taskId).stream()
+                .map(taskAttachmentMapper::toResponseDto)
+                .toList();
     }
 
     private Task findTaskById(UUID taskId) {

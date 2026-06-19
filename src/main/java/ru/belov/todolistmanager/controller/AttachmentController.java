@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.belov.todolistmanager.controller.api.AttachmentApi;
 import ru.belov.todolistmanager.dto.TaskAttachmentResponseDto;
-import ru.belov.todolistmanager.mapper.TaskAttachmentMapper;
 import ru.belov.todolistmanager.model.TaskAttachment;
 import ru.belov.todolistmanager.service.AttachmentService;
 
@@ -25,16 +24,15 @@ import java.util.UUID;
 public class AttachmentController implements AttachmentApi {
 
     private final AttachmentService attachmentService;
-    private final TaskAttachmentMapper attachmentMapper;
 
     @PostMapping("/tasks/{taskId}/attachments")
     public ResponseEntity<TaskAttachmentResponseDto> upload(
             @PathVariable UUID taskId,
             @RequestParam("file") MultipartFile file
     ) {
-        TaskAttachment attachment = attachmentService.storeAttachment(taskId, file);
-        TaskAttachmentResponseDto responseDto = attachmentMapper.toResponseDto(attachment);
-        URI location = URI.create("/api/attachments/" + attachment.getId());
+
+        TaskAttachmentResponseDto responseDto = attachmentService.storeAttachment(taskId, file);
+        URI location = URI.create("/api/attachments/" + responseDto.id());
 
         return ResponseEntity.created(location).body(responseDto);
     }
@@ -71,11 +69,6 @@ public class AttachmentController implements AttachmentApi {
 
     @GetMapping("/tasks/{taskId}/attachments")
     public ResponseEntity<List<TaskAttachmentResponseDto>> getAllByTask(@PathVariable UUID taskId) {
-        List<TaskAttachmentResponseDto> responseDtos = attachmentService.getAttachmentsByTaskId(taskId)
-                .stream()
-                .map(attachmentMapper::toResponseDto)
-                .toList();
-
-        return ResponseEntity.ok(responseDtos);
+        return ResponseEntity.ok(attachmentService.getAttachmentsByTaskId(taskId));
     }
 }
