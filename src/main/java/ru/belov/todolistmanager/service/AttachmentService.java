@@ -105,8 +105,8 @@ public class AttachmentService {
 
         TaskAttachment attachment = getAttachment(attachmentId);
 
-        deleteAttachmentFile(attachment);
         attachmentRepository.deleteById(attachmentId);
+        deleteAttachmentFile(attachment);
     }
 
     public void deleteAttachmentFile(TaskAttachment attachment) {

@@ -108,8 +108,8 @@ public class TaskService {
         log.debug("Поиск задачи для удаления | id = {}", id);
 
         Task task = findTaskById(id);
+        taskRepository.delete(task);
         task.getAttachments().forEach(attachmentService::deleteAttachmentFile);
-        taskRepository.deleteById(id);
     }
 
     @PreDestroy
