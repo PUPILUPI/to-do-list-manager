@@ -1,5 +1,6 @@
 package ru.belov.todolistmanager.service;
 
+import jakarta.annotation.Nullable;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.validation.Valid;
@@ -7,17 +8,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import ru.belov.todolistmanager.bean.PrototypeScopedBean;
-import ru.belov.todolistmanager.dto.TaskCreateDto;
-import ru.belov.todolistmanager.dto.TaskResponseDto;
-import ru.belov.todolistmanager.dto.TaskUpdateDto;
+import ru.belov.todolistmanager.dto.*;
 import ru.belov.todolistmanager.exception.TaskNotFoundException;
 import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
+import java.awt.print.Pageable;
+import java.beans.Transient;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -95,11 +100,72 @@ public class TaskService {
         return taskMapper.toResponseDto(savedEntity);
     }
 
-    public List<TaskResponseDto> getTasks() {
-        log.info("Получение списка задач");
-        return taskRepository.findAll().stream()
+    @Transactional(readOnly = true)
+    public CursorPageResponse<TaskResponseDto> getTasks(@Nullable UUID cursor, int limit) {
+
+        UUID nextCursor = null;
+        List<Task> tasks;
+        int listSize = limit + 1;
+
+        if (cursor == null) {
+            tasks = taskRepository.findAllByOrderById(PageRequest.of(0, listSize));
+        } else {
+            tasks = taskRepository.findByIdGreaterThanOrderById(cursor, PageRequest.of(0, listSize));
+        }
+
+        boolean hasNext = tasks.size() > limit;
+
+        if (hasNext) {
+            tasks = tasks.subList(0, limit);
+        }
+
+        List<TaskResponseDto> items = tasks.stream()
                 .map(taskMapper::toResponseDto)
                 .toList();
+
+        if (hasNext && !items.isEmpty()) {
+            nextCursor = items.getLast().getId();
+        }
+
+        return CursorPageResponse.<TaskResponseDto>builder()
+                .items(items)
+                .nextCursor(nextCursor)
+                .hasNext(hasNext)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CursorPageResponse<TaskWithAttachmentResponseDto> getTasksWithAttachments(@Nullable UUID cursor, int limit) {
+
+        UUID nextCursor = null;
+        List<Task> tasks;
+        int listSize = limit + 1;
+
+        if (cursor == null) {
+            tasks = taskRepository.findTaskWithAttachments(PageRequest.of(0, listSize));
+        } else {
+            tasks = taskRepository.findTaskWithAttachmentsWithCursor(cursor, PageRequest.of(0, listSize));
+        }
+
+        boolean hasNext = tasks.size() > limit;
+
+        if (hasNext) {
+            tasks = tasks.subList(0, limit);
+        }
+
+        List<TaskWithAttachmentResponseDto> items = tasks.stream()
+                .map(taskMapper::toResponseDtoWithAttachments)
+                .toList();
+
+        if (hasNext && !items.isEmpty()) {
+            nextCursor = items.getLast().getId();
+        }
+
+        return CursorPageResponse.<TaskWithAttachmentResponseDto>builder()
+                .items(items)
+                .nextCursor(nextCursor)
+                .hasNext(hasNext)
+                .build();
     }
 
     public void deleteTask(UUID id) {
@@ -110,6 +176,23 @@ public class TaskService {
         Task task = findTaskById(id);
         taskRepository.delete(task);
         task.getAttachments().forEach(attachmentService::deleteAttachmentFile);
+    }
+
+    @Transactional(
+            propagation = Propagation.REQUIRED,
+            isolation = Isolation.READ_COMMITTED,
+            timeout = 30,
+            readOnly = false,
+            rollbackFor = Exception.class
+    )
+    public void bulkCompleteTasks(List<UUID> ids) {
+
+        List<UUID> uniqIds = ids.stream().distinct().toList();
+        int updatedRowsQty = taskRepository.updateTasksByIds(uniqIds);
+
+        if (updatedRowsQty != uniqIds.size()) {
+            throw new TaskNotFoundException("При обновлении не были найдены все задачи. Повторите попытку");
+        }
     }
 
     @PreDestroy

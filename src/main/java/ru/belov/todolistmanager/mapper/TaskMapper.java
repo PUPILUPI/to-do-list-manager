@@ -4,6 +4,7 @@ import org.mapstruct.*;
 import ru.belov.todolistmanager.dto.TaskCreateDto;
 import ru.belov.todolistmanager.dto.TaskResponseDto;
 import ru.belov.todolistmanager.dto.TaskUpdateDto;
+import ru.belov.todolistmanager.dto.TaskWithAttachmentResponseDto;
 import ru.belov.todolistmanager.model.Task;
 
 @Mapper(componentModel = "spring")
@@ -22,6 +23,9 @@ public interface TaskMapper {
     Task updateEntity(TaskUpdateDto dto, @MappingTarget Task task);
 
     TaskResponseDto toResponseDto(Task task);
+
+    @Mapping(target = "attachments", source = "attachments")
+    TaskWithAttachmentResponseDto toResponseDtoWithAttachments(Task task);
 
     @AfterMapping
     default void setDefaults(TaskCreateDto dto, @MappingTarget Task task) {

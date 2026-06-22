@@ -17,7 +17,7 @@ public class TaskStatisticController {
 
     private final TaskStatisticsJdbcService taskStatisticsService;
 
-    @GetMapping("/countByPriority")
+    @GetMapping("/count-by-priority")
     public ResponseEntity<List<TaskPriorityStatsDto>> getTasksCountByPriority() {
         return ResponseEntity.ok(taskStatisticsService.getTasksCountByPriority());
     }

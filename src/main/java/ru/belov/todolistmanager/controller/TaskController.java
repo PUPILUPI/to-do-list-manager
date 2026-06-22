@@ -7,9 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import ru.belov.todolistmanager.controller.api.TaskApi;
-import ru.belov.todolistmanager.dto.TaskCreateDto;
-import ru.belov.todolistmanager.dto.TaskResponseDto;
-import ru.belov.todolistmanager.dto.TaskUpdateDto;
+import ru.belov.todolistmanager.dto.*;
 import ru.belov.todolistmanager.dto.marker.OnCreate;
 import ru.belov.todolistmanager.dto.marker.OnUpdate;
 import ru.belov.todolistmanager.model.Task;
@@ -39,8 +37,19 @@ public class TaskController implements TaskApi {
     private final TaskService taskService;
 
     @GetMapping
-    public ResponseEntity<List<TaskResponseDto>> getTasks() {
-        return ResponseEntity.ok(taskService.getTasks());
+    public ResponseEntity<CursorPageResponse<TaskResponseDto>> getTasks(
+            @RequestParam(required = false) UUID cursor,
+            @RequestParam(defaultValue = "100") int limit
+    ) {
+        return ResponseEntity.ok(taskService.getTasks(cursor, limit));
+    }
+
+    @GetMapping("/with-attachments")
+    public ResponseEntity<CursorPageResponse<TaskWithAttachmentResponseDto>> getTasksWithAttachments(
+            @RequestParam(required = false) UUID cursor,
+            @RequestParam(defaultValue = "100") int limit
+    ) {
+        return ResponseEntity.ok(taskService.getTasksWithAttachments(cursor, limit));
     }
 
     @GetMapping("/{id}")
@@ -52,6 +61,13 @@ public class TaskController implements TaskApi {
     public ResponseEntity<TaskResponseDto> createTask(@Validated({OnCreate.class, Default.class}) @RequestBody TaskCreateDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(taskService.createTask(dto));
+    }
+
+    @PostMapping("/bulk-complete")
+    public ResponseEntity<String> bulkCompleteTasks(@RequestBody List<UUID> ids) {
+
+        taskService.bulkCompleteTasks(ids);
+        return ResponseEntity.ok("Статусы задач переведены в \"исполнено\"");
     }
 
     @PutMapping("/{id}")

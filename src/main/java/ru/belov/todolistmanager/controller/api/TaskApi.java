@@ -7,10 +7,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
-import ru.belov.todolistmanager.dto.ErrorResponse;
-import ru.belov.todolistmanager.dto.TaskCreateDto;
-import ru.belov.todolistmanager.dto.TaskResponseDto;
-import ru.belov.todolistmanager.dto.TaskUpdateDto;
+import org.springframework.web.bind.annotation.RequestParam;
+import ru.belov.todolistmanager.dto.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,11 +17,36 @@ import java.util.UUID;
 public interface TaskApi {
 
     @Operation(
-            summary = "Получить все задачи",
-            description = "Возвращает список всех задач в системе"
+            summary = "Получить список задач (cursor pagination)",
+            description = "Возвращает список задач с постраничной загрузкой по cursor (UUID последней задачи предыдущей страницы)"
     )
-    @ApiResponse(responseCode = "200", description = "Список задач успешно получен")
-    ResponseEntity<List<TaskResponseDto>> getTasks();
+    @ApiResponse(
+            responseCode = "200",
+            description = "Список задач успешно получен"
+    )
+    ResponseEntity<CursorPageResponse<TaskResponseDto>> getTasks(
+            @Parameter(description = "UUID курсора (id последней задачи предыдущей страницы)")
+            @RequestParam(required = false) UUID cursor,
+
+            @Parameter(description = "Количество элементов на страницу")
+            @RequestParam(defaultValue = "100") int limit
+    );
+
+    @Operation(
+            summary = "Получить список задач с вложениями (cursor pagination)",
+            description = "Возвращает список задач вместе с вложениями с постраничной загрузкой по cursor (UUID последней задачи предыдущей страницы)"
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Список задач с вложениями успешно получен"
+    )
+    ResponseEntity<CursorPageResponse<TaskWithAttachmentResponseDto>> getTasksWithAttachments(
+            @Parameter(description = "UUID курсора (id последней задачи предыдущей страницы)")
+            @RequestParam(required = false) UUID cursor,
+
+            @Parameter(description = "Количество элементов на страницу")
+            @RequestParam(defaultValue = "100") int limit
+    );
 
     @Operation(
             summary = "Получить задачу по ID",
