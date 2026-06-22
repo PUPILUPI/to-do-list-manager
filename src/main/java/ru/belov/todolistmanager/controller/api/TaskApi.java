@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestParam;
 import ru.belov.todolistmanager.dto.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @Tag(name = "Tasks", description = "Операции для управления задачами")

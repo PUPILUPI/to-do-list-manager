@@ -21,8 +21,6 @@ import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
-import java.awt.print.Pageable;
-import java.beans.Transient;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
