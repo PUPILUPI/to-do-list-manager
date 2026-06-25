@@ -1,5 +1,6 @@
 package ru.belov.todolistmanager.controller;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.groups.Default;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -45,9 +46,10 @@ public class TaskController implements TaskApi {
     }
 
     @GetMapping("/with-attachments")
+    @Validated
     public ResponseEntity<CursorPageResponse<TaskWithAttachmentResponseDto>> getTasksWithAttachments(
             @RequestParam(required = false) UUID cursor,
-            @RequestParam(defaultValue = "100") int limit
+            @RequestParam(defaultValue = "100") @Min(1) int limit
     ) {
         return ResponseEntity.ok(taskService.getTasksWithAttachments(cursor, limit));
     }

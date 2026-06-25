@@ -135,7 +135,6 @@ public class TaskService {
     @Transactional(readOnly = true)
     public CursorPageResponse<TaskWithAttachmentResponseDto> getTasksWithAttachments(@Nullable UUID cursor, int limit) {
 
-        UUID nextCursor = null;
         List<Task> tasks;
         int listSize = limit + 1;
 
@@ -154,6 +153,8 @@ public class TaskService {
         List<TaskWithAttachmentResponseDto> items = tasks.stream()
                 .map(taskMapper::toResponseDtoWithAttachments)
                 .toList();
+
+        UUID nextCursor = null;
 
         if (hasNext && !items.isEmpty()) {
             nextCursor = items.getLast().getId();

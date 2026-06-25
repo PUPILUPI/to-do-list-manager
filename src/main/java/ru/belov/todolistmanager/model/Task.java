@@ -53,8 +53,7 @@ public class Task {
 
     @OneToMany(
             mappedBy = "task",
-            cascade = CascadeType.REMOVE,
-            orphanRemoval = true,
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE, CascadeType.MERGE},
             fetch = FetchType.LAZY
     )
     @Builder.Default
