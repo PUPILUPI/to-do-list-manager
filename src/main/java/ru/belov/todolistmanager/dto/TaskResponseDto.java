@@ -10,9 +10,10 @@ import java.util.Set;
 import java.util.UUID;
 
 @Schema(description = "Ответ с информацией о задаче")
+@Setter
 @Getter
 @Builder
-@EqualsAndHashCode
+@EqualsAndHashCode(exclude = {"createdAt"})
 public class TaskResponseDto {
 
     @Schema(description = "Уникальный ID задачи", example = "550e8400-e29b-41d4-a716-446655440000")
