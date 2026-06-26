@@ -11,6 +11,8 @@ repositories {
 ext {
     lombokVersion = '1.18.38'
     mapstructVersion = '1.6.3'
+    jwtVersion = '0.12.5'
+    resilience4jVersion = '2.2.0'
 }
 
 dependencies {
@@ -28,6 +30,16 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-aop'
     implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    implementation "io.github.resilience4j:resilience4j-spring-boot3:$resilience4jVersion"
+    implementation "io.github.resilience4j:resilience4j-ratelimiter:$resilience4jVersion"
+    implementation "io.github.resilience4j:resilience4j-circuitbreaker:$resilience4jVersion"
+
+    implementation "io.jsonwebtoken:jjwt-api:$jwtVersion"
+    implementation "io.jsonwebtoken:jjwt-impl:$jwtVersion"
+    implementation "io.jsonwebtoken:jjwt-jackson:$jwtVersion"
 
     implementation 'org.liquibase:liquibase-core:5.0.3'
     implementation 'org.postgresql:postgresql:42.7.11'

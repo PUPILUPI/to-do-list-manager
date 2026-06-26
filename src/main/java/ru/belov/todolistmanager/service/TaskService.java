@@ -19,6 +19,7 @@ import ru.belov.todolistmanager.dto.*;
 import ru.belov.todolistmanager.exception.TaskNotFoundException;
 import ru.belov.todolistmanager.mapper.TaskMapper;
 import ru.belov.todolistmanager.model.Task;
+import ru.belov.todolistmanager.model.TaskQuery;
 import ru.belov.todolistmanager.repository.TaskRepository;
 
 import java.util.List;
@@ -99,20 +100,16 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public CursorPageResponse<TaskResponseDto> getTasks(@Nullable UUID cursor, int limit) {
+    public CursorPageResponse<TaskResponseDto> getTasks(@Nullable Boolean completed, @Nullable UUID cursor, int limit) {
 
-        UUID nextCursor = null;
-        List<Task> tasks;
-        int listSize = limit + 1;
-
-        if (cursor == null) {
-            tasks = taskRepository.findAllByOrderById(PageRequest.of(0, listSize));
-        } else {
-            tasks = taskRepository.findByIdGreaterThanOrderById(cursor, PageRequest.of(0, listSize));
-        }
+        var query = TaskQuery.builder()
+                .completed(completed)
+                .cursor(cursor)
+                .limit(limit + 1)
+                .build();
+        List<Task> tasks = taskRepository.findAllByQuery(query);
 
         boolean hasNext = tasks.size() > limit;
-
         if (hasNext) {
             tasks = tasks.subList(0, limit);
         }
@@ -121,6 +118,7 @@ public class TaskService {
                 .map(taskMapper::toResponseDto)
                 .toList();
 
+        UUID nextCursor = null;
         if (hasNext && !items.isEmpty()) {
             nextCursor = items.getLast().getId();
         }

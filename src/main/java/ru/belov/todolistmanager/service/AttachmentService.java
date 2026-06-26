@@ -3,6 +3,7 @@ package ru.belov.todolistmanager.service;
 import com.github.f4b6a3.uuid.UuidCreator;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AttachmentService {
     private static final String UPLOAD_DIR = "uploads";
 
@@ -41,6 +43,7 @@ public class AttachmentService {
     private void initStorage() {
         try {
             Files.createDirectories(Paths.get(UPLOAD_DIR));
+            log.info("создана директория uploads");
         } catch (IOException e) {
             throw new RuntimeException("Не удалось создать директорию uploads", e);
         }
@@ -77,7 +80,7 @@ public class AttachmentService {
                 .uploadedAt(LocalDateTime.now())
                 .build();
         TaskAttachment taskAttachmentEntity = attachmentRepository.save(attachment);
-
+        log.info("сохранен файл для задачи | taskId={}, attachmentId={}", taskId, taskAttachmentEntity.getId());
         return attachmentMapper.toResponseDto(taskAttachmentEntity);
     }
 
@@ -107,6 +110,7 @@ public class AttachmentService {
 
         attachmentRepository.deleteById(attachmentId);
         deleteAttachmentFile(attachment);
+        log.info("файл удален | id={}", attachmentId);
     }
 
     public void deleteAttachmentFile(TaskAttachment attachment) {
@@ -118,6 +122,7 @@ public class AttachmentService {
         } catch (IOException e) {
             throw new RuntimeException("Ошибка удаления файла", e);
         }
+        log.info("файл удален | id={}", attachment.getId());
     }
 
     public List<TaskAttachmentResponseDto> getAttachmentsByTaskId(UUID taskId) {

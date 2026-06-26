@@ -42,7 +42,7 @@ public class TaskController implements TaskApi {
             @RequestParam(required = false) UUID cursor,
             @RequestParam(defaultValue = "100") int limit
     ) {
-        return ResponseEntity.ok(taskService.getTasks(cursor, limit));
+        return ResponseEntity.ok(taskService.getTasks(null, cursor, limit));
     }
 
     @GetMapping("/with-attachments")
