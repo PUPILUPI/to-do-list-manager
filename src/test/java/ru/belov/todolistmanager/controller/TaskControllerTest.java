@@ -1,4 +1,4 @@
-package ru.belov.todolistmanager.controller.controller;
+package ru.belov.todolistmanager.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,7 +12,6 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.http.*;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import ru.belov.todolistmanager.controller.integration.TaskHelper;
 import ru.belov.todolistmanager.dto.CursorPageResponse;
 import ru.belov.todolistmanager.dto.TaskCreateDto;
 import ru.belov.todolistmanager.dto.TaskResponseDto;
@@ -28,7 +27,7 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-public class TaskControllerTest extends TaskHelper {
+public class TaskControllerTest {
 
     @Container
     @ServiceConnection
@@ -234,9 +233,6 @@ public class TaskControllerTest extends TaskHelper {
         actual.forEach(task -> task.setCreatedAt(null));
         expected.forEach(task -> task.setCreatedAt(null));
 
-        assertEquals(
-                objectMapper.writeValueAsString(expected),
-                objectMapper.writeValueAsString(actual)
-        );
+        assertEquals( expected, actual);
     }
 }

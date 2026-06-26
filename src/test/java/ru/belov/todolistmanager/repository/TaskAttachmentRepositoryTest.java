@@ -1,4 +1,4 @@
-package ru.belov.todolistmanager.controller.repository;
+package ru.belov.todolistmanager.repository;
 
 import com.github.f4b6a3.uuid.UuidCreator;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,12 +9,9 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import ru.belov.todolistmanager.controller.integration.TaskHelper;
 import ru.belov.todolistmanager.model.Priority;
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.model.TaskAttachment;
-import ru.belov.todolistmanager.repository.TaskAttachmentRepository;
-import ru.belov.todolistmanager.repository.TaskRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,10 +20,11 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static ru.belov.todolistmanager.util.TaskHelper.attachment;
 
 @DataJpaTest
 @ActiveProfiles("test")
-class TaskAttachmentRepositoryTest extends TaskHelper {
+class TaskAttachmentRepositoryTest {
 
     @Container
     @ServiceConnection

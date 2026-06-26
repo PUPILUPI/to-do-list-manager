@@ -1,4 +1,4 @@
-package ru.belov.todolistmanager.controller.integration;
+package ru.belov.todolistmanager.util;
 
 import ru.belov.todolistmanager.model.Task;
 import ru.belov.todolistmanager.model.TaskAttachment;
@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public abstract class TaskHelper {
 
-    protected TaskAttachment attachment(Task task, String fileName) {
+    public static TaskAttachment attachment(Task task, String fileName) {
         TaskAttachment attachment = new TaskAttachment();
         attachment.setId(UUID.randomUUID());
         attachment.setTask(task);
