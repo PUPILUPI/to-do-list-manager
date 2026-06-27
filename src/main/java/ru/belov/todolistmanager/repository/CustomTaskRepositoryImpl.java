@@ -19,18 +19,29 @@ public class CustomTaskRepositoryImpl implements CustomTaskRepository {
 
     @Override
     public List<Task> findAllByQuery(TaskQuery query) {
-        var conditions = new StringJoiner(" and ", " where ", "");
+
+        var conditions = new StringJoiner(" and ");
         Map<String, Object> parameters = new HashMap<>();
+
         if (query.completed() != null) {
             conditions.add("t.completed is :completed");
             parameters.put("completed", query.completed());
         }
+
         if (query.cursor() != null) {
             conditions.add("t.id > :cursor");
             parameters.put("cursor", query.cursor());
         }
-        var hqlQuery = "from Task t " + conditions + " order by t.id";
-        var entityQuery = em.createQuery(hqlQuery, Task.class);
+
+        var hql = new StringBuilder("from Task t");
+
+        if (conditions.length() > 0) {
+            hql.append(" where ").append(conditions);
+        }
+
+        hql.append(" order by t.id");
+
+        var entityQuery = em.createQuery(hql.toString(), Task.class);
         parameters.forEach(entityQuery::setParameter);
         return entityQuery.setMaxResults(query.limit()).getResultList();
     }

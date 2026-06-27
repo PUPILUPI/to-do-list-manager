@@ -9,9 +9,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.*;
+import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import ru.belov.todolistmanager.config.NoSecurityConfig;
 import ru.belov.todolistmanager.dto.CursorPageResponse;
 import ru.belov.todolistmanager.dto.TaskCreateDto;
 import ru.belov.todolistmanager.dto.TaskResponseDto;
@@ -26,6 +29,7 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class TaskControllerTest {
 
@@ -233,6 +237,6 @@ public class TaskControllerTest {
         actual.forEach(task -> task.setCreatedAt(null));
         expected.forEach(task -> task.setCreatedAt(null));
 
-        assertEquals( expected, actual);
+        assertEquals(expected, actual);
     }
 }
