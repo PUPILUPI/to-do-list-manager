@@ -5,3 +5,11 @@ spring:
 
   liquibase:
     enabled: true
+
+app:
+  name: to-do-list-manager-custom
+  version: 2.0.0
+  security:
+    password-pepper: "E@1j$r-:#pGQgi'c]~XXJ,TO,ipu06"
+    jwt:
+      signing-key: "vcLIIcT>y~(3]uCyr?hDPmI=7v]9OA55V#\\{u>CT#"
